@@ -1,0 +1,23 @@
+packages:
+  "framer-motion": "For cyber gaming UI animations and page transitions"
+  "react-youtube": "For the hidden music player functionality"
+  "lucide-react": "For UI icons"
+
+images:
+  - path: "artifacts/zerox-gaming/public/images/hero-avatar.png"
+    description: "A dark cyberpunk style anime gaming avatar, neon purple and cyan lighting, professional esports vibe, glowing headset"
+    aspect_ratio: "1:1"
+  - path: "artifacts/zerox-gaming/public/images/pack-bedrock.png"
+    description: "Minecraft bedrock resource pack preview, high fps pvp style, dark mode, neon accents, sharp swords"
+    aspect_ratio: "16:9"
+  - path: "artifacts/zerox-gaming/public/images/pack-java.png"
+    description: "Minecraft java texture pack preview, 32x resolution style, night sky, glowing ores, pvp arena"
+    aspect_ratio: "16:9"
+  - path: "artifacts/zerox-gaming/public/images/patch-bg.png"
+    description: "Abstract digital tech background, code matrix, performance boost theme, neon blue and purple"
+    aspect_ratio: "16:9"
+
+notes:
+  - App relies entirely on localStorage for data persistence (no backend)
+  - Simulating network latency with short timeouts in custom hooks
+  - Real-time chat uses React Query polling against localStorage
