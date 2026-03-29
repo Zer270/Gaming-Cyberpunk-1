@@ -11,275 +11,296 @@ import { updateCurrentUser } from '../lib/auth';
 
 function uid() { return Math.random().toString(36).substr(2, 9) + Date.now().toString(36); }
 
-type AdminTab = 'overview' | 'users' | 'bedrock' | 'java' | 'patch' | 'boxpvp' | 'settings' | 'music' | 'announce';
+type Tab = 'overview' | 'users' | 'bedrock' | 'java' | 'patch' | 'pvp' | 'settings' | 'playlist' | 'announce' | 'avatar' | 'password';
 
-const TABS: { key: AdminTab; label: string }[] = [
-  { key: 'overview', label: '📊 Tổng Quan' },
-  { key: 'users', label: '👥 Users' },
-  { key: 'bedrock', label: '📦 Bedrock' },
-  { key: 'java', label: '☕ Java' },
-  { key: 'patch', label: '🔧 Patch' },
-  { key: 'boxpvp', label: '⚔️ Box PvP' },
-  { key: 'settings', label: '⚙️ Settings' },
-  { key: 'music', label: '🎵 Music' },
-  { key: 'announce', label: '📢 Thông Báo' },
+const TABS: { key: Tab; label: string; icon: string }[] = [
+  { key: 'overview',  label: 'Tổng Quan',    icon: '▦' },
+  { key: 'users',     label: 'Users',         icon: '◎' },
+  { key: 'bedrock',   label: 'Pack Bedrock',  icon: '▣' },
+  { key: 'java',      label: 'Pack Java',     icon: '▤' },
+  { key: 'patch',     label: 'Patch',         icon: '✕' },
+  { key: 'pvp',       label: 'BXH PvP',       icon: '✕' },
+  { key: 'settings',  label: 'Cài Đặt Web',   icon: '⚙' },
+  { key: 'playlist',  label: 'Playlist',      icon: '♪' },
+  { key: 'announce',  label: 'Thông Báo',     icon: '◉' },
+  { key: 'avatar',    label: 'Avatar',        icon: '◈' },
+  { key: 'password',  label: 'Mật Khẩu',      icon: '🔒' },
 ];
 
-const RANKS: { key: PvpRank; label: string }[] = [
-  { key: 'bronze', label: '🥉 Đồng' },
-  { key: 'silver', label: '🥈 Bạc' },
-  { key: 'platinum', label: '💎 Bạch Kim' },
-  { key: 'diamond', label: '💍 Kim Cương' },
-  { key: 'pro', label: '⭐ Pro' },
+const RANKS: { key: PvpRank; label: string; color: string; class: string }[] = [
+  { key: 'bronze',   label: 'Đồng',      color: '#cd7f32', class: 'badge-bronze' },
+  { key: 'silver',   label: 'Bạc',       color: '#c0c0c0', class: 'badge-silver' },
+  { key: 'platinum', label: 'Bạch Kim',  color: '#00ffff', class: 'badge-platinum' },
+  { key: 'diamond',  label: 'Kim Cương', color: '#4fc3f7', class: 'badge-diamond' },
+  { key: 'pro',      label: 'Pro',       color: 'gold',    class: 'badge-pro' },
 ];
 
 export default function Admin() {
   const [, navigate] = useLocation();
   const user = getCurrentUser();
-  const [tab, setTab] = useState<AdminTab>('overview');
-  const [msg, setMsg] = useState('');
-  const [msgErr, setMsgErr] = useState('');
+  const [tab, setTab] = useState<Tab>('overview');
+  const [toast, setToast] = useState('');
+  const [toastErr, setToastErr] = useState(false);
 
-  useEffect(() => {
-    if (!user || user.level !== 'admin') { navigate('/'); }
-  }, []);
+  useEffect(() => { if (!user || user.level !== 'admin') navigate('/'); }, []);
 
-  function showMsg(m: string, isErr = false) {
-    if (isErr) { setMsgErr(m); setMsg(''); } else { setMsg(m); setMsgErr(''); }
-    setTimeout(() => { setMsg(''); setMsgErr(''); }, 3000);
+  function showToast(msg: string, err = false) {
+    setToast(msg); setToastErr(err);
+    setTimeout(() => setToast(''), 2800);
   }
 
   if (!user || user.level !== 'admin') return null;
 
   return (
-    <div style={{ maxWidth: 1200, margin: '0 auto', padding: '40px 16px' }}>
-      <div className="section-header">
-        <h2>ADMIN PANEL</h2>
-        <div className="section-header-line" />
-        <span className="badge-admin">Admin</span>
+    <div style={{ maxWidth: 700, margin: '0 auto', padding: '24px 16px' }}>
+      {/* Admin profile header */}
+      <div className="card-cyber" style={{ padding: '20px 20px', marginBottom: 16, borderColor: 'rgba(255,215,0,0.2)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <div style={{ position: 'relative' }}>
+            <span className="badge-admin" style={{ position: 'absolute', top: -8, left: '50%', transform: 'translateX(-50%)', whiteSpace: 'nowrap', fontSize: '0.55rem' }}>ADMIN</span>
+            <div style={{ width: 54, height: 54, borderRadius: '50%', border: '2px solid gold', overflow: 'hidden', background: '#111' }}>
+              {user.avatar ? <img src={user.avatar} alt={user.username} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (
+                <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'gold', fontWeight: 800, fontSize: '1.3rem' }}>{user.username[0]}</div>
+              )}
+            </div>
+          </div>
+          <div>
+            <div style={{ color: 'white', fontWeight: 800, fontSize: '1.1rem' }}>{user.username}</div>
+            <div style={{ color: 'rgba(255,215,0,0.7)', fontSize: '0.78rem' }}>Admin Panel · Owner</div>
+          </div>
+        </div>
       </div>
 
-      {msg && <div style={{ padding: '10px 16px', background: 'rgba(0,255,136,0.1)', border: '1px solid rgba(0,255,136,0.3)', color: '#00ff88', borderRadius: 6, marginBottom: 16 }}>✓ {msg}</div>}
-      {msgErr && <div style={{ padding: '10px 16px', background: 'rgba(255,60,60,0.1)', border: '1px solid rgba(255,60,60,0.3)', color: '#ff8080', borderRadius: 6, marginBottom: 16 }}>⚠️ {msgErr}</div>}
+      {/* Toast */}
+      {toast && (
+        <div style={{ padding: '10px 16px', marginBottom: 12, borderRadius: 6, background: toastErr ? 'rgba(255,60,60,0.1)' : 'rgba(0,255,136,0.1)', border: `1px solid ${toastErr ? 'rgba(255,60,60,0.3)' : 'rgba(0,255,136,0.3)'}`, color: toastErr ? '#ff8080' : '#00ff88', fontSize: '0.85rem' }}>
+          {toastErr ? '⚠️ ' : '✓ '}{toast}
+        </div>
+      )}
 
-      {/* Tabs */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 24, borderBottom: '1px solid rgba(0,255,255,0.2)', paddingBottom: 12 }}>
+      {/* Tab navigation */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 20 }}>
         {TABS.map(t => (
           <button key={t.key} onClick={() => setTab(t.key)} style={{
-            padding: '6px 14px', borderRadius: 4, cursor: 'pointer', fontWeight: 600, fontSize: '0.8rem',
-            background: tab === t.key ? 'rgba(0,255,255,0.15)' : 'transparent',
-            border: tab === t.key ? '1px solid rgba(0,255,255,0.5)' : '1px solid rgba(255,255,255,0.1)',
+            padding: '6px 12px', borderRadius: 6, cursor: 'pointer', fontWeight: 600, fontSize: '0.75rem',
+            background: tab === t.key ? 'rgba(0,255,255,0.12)' : 'transparent',
+            border: `1px solid ${tab === t.key ? 'rgba(0,255,255,0.4)' : 'rgba(255,255,255,0.1)'}`,
             color: tab === t.key ? '#00ffff' : 'rgba(255,255,255,0.5)',
+            display: 'flex', alignItems: 'center', gap: 4,
             transition: 'all 0.2s',
           }}>
-            {t.label}
+            <span>{t.icon}</span> {t.label}
           </button>
         ))}
       </div>
 
-      {tab === 'overview' && <OverviewTab />}
-      {tab === 'users' && <UsersTab showMsg={showMsg} />}
-      {tab === 'bedrock' && <PacksTab type="bedrock" showMsg={showMsg} />}
-      {tab === 'java' && <PacksTab type="java" showMsg={showMsg} />}
-      {tab === 'patch' && <PatchTab showMsg={showMsg} />}
-      {tab === 'boxpvp' && <PvpTab showMsg={showMsg} />}
-      {tab === 'settings' && <SettingsTab showMsg={showMsg} />}
-      {tab === 'music' && <MusicTab showMsg={showMsg} />}
-      {tab === 'announce' && <AnnounceTab showMsg={showMsg} />}
+      {/* Tab content */}
+      {tab === 'overview'  && <OverviewTab />}
+      {tab === 'users'     && <UsersTab showToast={showToast} />}
+      {tab === 'bedrock'   && <PacksTab type="bedrock" showToast={showToast} />}
+      {tab === 'java'      && <PacksTab type="java" showToast={showToast} />}
+      {tab === 'patch'     && <PatchTab showToast={showToast} />}
+      {tab === 'pvp'       && <PvpTab showToast={showToast} />}
+      {tab === 'settings'  && <SettingsTab showToast={showToast} />}
+      {tab === 'playlist'  && <PlaylistTab showToast={showToast} />}
+      {tab === 'announce'  && <AnnounceTab showToast={showToast} />}
+      {tab === 'avatar'    && <AvatarTab showToast={showToast} />}
+      {tab === 'password'  && <PasswordTab showToast={showToast} />}
     </div>
   );
 }
 
+/* ─── Overview ─── */
 function OverviewTab() {
-  const users = getUsers();
-  const bedrock = getBedrockPacks();
-  const java = getJavaPacks();
-  const patches = getPatches();
-  const nopatches = getNoPatches();
+  const bedrockPacks = getBedrockPacks();
+  const javaPacks = getJavaPacks();
   const players = getPvpPlayers();
-  const totalDownloads = [...bedrock, ...java, ...patches, ...nopatches].reduce((s, p) => s + (p.downloads || 0), 0);
+  const users = getUsers().filter(u => u.level !== 'admin');
+  const bedrockDl = bedrockPacks.reduce((s, p) => s + (p.downloads || 0), 0);
+  const javaDl = javaPacks.reduce((s, p) => s + (p.downloads || 0), 0);
 
-  const stats = [
-    { label: 'Users', value: users.length, color: '#00ffff' },
-    { label: 'Bedrock Packs', value: bedrock.length, color: '#8b5cf6' },
-    { label: 'Java Packs', value: java.length, color: '#8b5cf6' },
-    { label: 'Patches', value: patches.length + nopatches.length, color: '#00ff88' },
-    { label: 'PvP Players', value: players.length, color: '#ff6b00' },
-    { label: 'Total Downloads', value: totalDownloads.toLocaleString(), color: 'gold' },
+  const cards = [
+    { label: 'Bedrock Packs', value: bedrockPacks.length, color: '#00ffff', icon: '▣' },
+    { label: 'Java Packs',    value: javaPacks.length,    color: '#8b5cf6', icon: '▤' },
+    { label: 'PvP Players',   value: players.length,      color: '#ff6b00', icon: '✕' },
+    { label: 'Members',       value: users.length,         color: '#ffd700', icon: '◎' },
   ];
 
   return (
     <div>
-      <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))' }}>
-        {stats.map(s => (
-          <div key={s.label} className="card-cyber" style={{ padding: 20, textAlign: 'center', borderColor: `${s.color}25` }}>
-            <div style={{ color: s.color, fontWeight: 800, fontSize: '1.8rem', marginBottom: 4 }}>{s.value}</div>
-            <div style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{s.label}</div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 12 }}>
+        {cards.map(c => (
+          <div key={c.label} className="card-cyber" style={{ padding: '20px 16px', borderColor: `${c.color}20` }}>
+            <div style={{ color: c.color, fontSize: '0.8rem', marginBottom: 4 }}>{c.icon} {c.label}</div>
+            <div style={{ color: 'white', fontWeight: 800, fontSize: '2rem' }}>{c.value}</div>
           </div>
         ))}
       </div>
+      {[{ label: 'Tổng downloads Bedrock', value: bedrockDl, color: '#00ffff' }, { label: 'Tổng downloads Java', value: javaDl, color: '#8b5cf6' }].map(s => (
+        <div key={s.label} className="card-cyber" style={{ padding: '14px 18px', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 14, borderColor: `${s.color}20` }}>
+          <div style={{ width: 36, height: 36, borderRadius: 8, background: `${s.color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem', color: s.color }}>↓</div>
+          <div>
+            <div style={{ color: 'white', fontWeight: 800, fontSize: '1.2rem' }}>{s.value.toLocaleString()}</div>
+            <div style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.75rem' }}>{s.label}</div>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
 
-function UsersTab({ showMsg }: { showMsg: (m: string, e?: boolean) => void }) {
-  const [users, setUsers] = useState<User[]>(getUsers());
+/* ─── Users ─── */
+function UsersTab({ showToast }: { showToast: (m: string, e?: boolean) => void }) {
+  const [users, setUsers] = useState<User[]>(getUsers().filter(u => u.level !== 'admin'));
 
   function setLevel(id: string, level: User['level']) {
-    const updated = users.map(u => u.id === id ? { ...u, level } : u);
+    const all = getUsers();
+    const updated = all.map(u => u.id === id ? { ...u, level } : u);
     saveUsers(updated);
-    setUsers(updated);
-    showMsg('Đã cập nhật level');
+    setUsers(updated.filter(u => u.level !== 'admin'));
+    showToast('Đã cập nhật');
   }
-
-  function deleteUser(id: string) {
-    const user = users.find(u => u.id === id);
-    if (user?.level === 'admin') { showMsg('Không thể xóa tài khoản Admin', true); return; }
+  function del(id: string) {
     if (!confirm('Xóa user này?')) return;
-    const updated = users.filter(u => u.id !== id);
+    const updated = getUsers().filter(u => u.id !== id);
     saveUsers(updated);
-    setUsers(updated);
-    showMsg('Đã xóa user');
+    setUsers(updated.filter(u => u.level !== 'admin'));
+    showToast('Đã xóa user');
   }
 
   return (
-    <div className="card-cyber" style={{ overflowX: 'auto' }}>
-      <table className="table-cyber">
-        <thead>
-          <tr>
-            <th>Avatar</th>
-            <th>Username</th>
-            <th>Email</th>
-            <th>Level</th>
-            <th>Ngày tạo</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
+    <div>
+      <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.85rem', marginBottom: 12 }}>
+        Quản lý thành viên ({users.length})
+      </div>
+      {users.length === 0 ? (
+        <div className="card-cyber" style={{ padding: '40px', textAlign: 'center', color: 'rgba(255,255,255,0.3)' }}>
+          Chưa có thành viên nào đăng ký
+        </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {users.map(u => (
-            <tr key={u.id}>
-              <td>
-                <div style={{ width: 32, height: 32, borderRadius: '50%', overflow: 'hidden', background: '#111', border: '1px solid rgba(0,255,255,0.2)' }}>
-                  {u.avatar ? <img src={u.avatar} alt={u.username} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (
-                    <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#00ffff', fontWeight: 800, fontSize: '0.85rem' }}>{u.username[0]?.toUpperCase()}</div>
-                  )}
-                </div>
-              </td>
-              <td style={{ fontWeight: 600 }}>{u.username}</td>
-              <td style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.82rem' }}>{u.email}</td>
-              <td>
-                <select
-                  className="input-cyber"
-                  value={u.level}
-                  onChange={e => setLevel(u.id, e.target.value as User['level'])}
-                  style={{ padding: '3px 8px', fontSize: '0.8rem' }}
-                  disabled={u.level === 'admin' && u.username === 'ZeroxGaming'}
-                >
-                  <option value="member">Member</option>
-                  <option value="vip">VIP</option>
-                  <option value="pro">Pro</option>
-                  <option value="admin">Admin</option>
-                </select>
-              </td>
-              <td style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.8rem' }}>
-                {new Date(u.createdAt).toLocaleDateString('vi-VN')}
-              </td>
-              <td>
-                {!(u.level === 'admin' && u.username === 'ZeroxGaming') && (
-                  <button onClick={() => deleteUser(u.id)} style={{ background: 'none', border: '1px solid rgba(255,60,60,0.4)', color: '#ff6464', padding: '3px 8px', borderRadius: 4, cursor: 'pointer', fontSize: '0.75rem' }}>Xóa</button>
+            <div key={u.id} className="card-cyber" style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ width: 36, height: 36, borderRadius: '50%', overflow: 'hidden', background: '#111', border: '1px solid rgba(0,255,255,0.2)', flexShrink: 0 }}>
+                {u.avatar ? <img src={u.avatar} alt={u.username} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (
+                  <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#00ffff', fontWeight: 800, fontSize: '0.9rem' }}>{u.username[0]?.toUpperCase()}</div>
                 )}
-              </td>
-            </tr>
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ color: 'white', fontWeight: 600, fontSize: '0.9rem' }}>{u.username}</div>
+                <div style={{ color: 'rgba(255,255,255,0.35)', fontSize: '0.75rem' }}>{u.email}</div>
+              </div>
+              <select className="input-cyber" value={u.level} onChange={e => setLevel(u.id, e.target.value as User['level'])} style={{ padding: '4px 6px', fontSize: '0.75rem', width: 90 }}>
+                <option value="member">Member</option>
+                <option value="vip">VIP</option>
+                <option value="pro">Pro</option>
+                <option value="admin">Admin</option>
+              </select>
+              <button onClick={() => del(u.id)} style={{ background: 'none', border: 'none', color: 'rgba(255,80,80,0.6)', cursor: 'pointer', fontSize: '1.1rem', padding: 4 }}>🗑️</button>
+            </div>
           ))}
-        </tbody>
-      </table>
+        </div>
+      )}
     </div>
   );
 }
 
-function PacksTab({ type, showMsg }: { type: 'bedrock' | 'java'; showMsg: (m: string, e?: boolean) => void }) {
-  const [packs, setPacks] = useState<Pack[]>(type === 'bedrock' ? getBedrockPacks() : getJavaPacks());
+/* ─── Packs ─── */
+function PacksTab({ type, showToast }: { type: 'bedrock' | 'java'; showToast: (m: string, e?: boolean) => void }) {
+  const getPacks = type === 'bedrock' ? getBedrockPacks : getJavaPacks;
+  const savePacks = type === 'bedrock' ? saveBedrockPacks : saveJavaPacks;
+  const [packs, setPacks] = useState<Pack[]>(getPacks());
   const [showModal, setShowModal] = useState(false);
   const [editPack, setEditPack] = useState<Pack | null>(null);
-  const [form, setForm] = useState({ name: '', description: '', type: 'PvP', resolution: '16x', fps: '', tags: '', previewImage: '', downloadUrl: '' });
+  const [form, setForm] = useState({ name: '', description: '', type: 'PvP', resolution: '16x', fps: '', tags: '', previewImage: '', downloadUrl: '', mcVersion: '' });
 
-  function reload() { setPacks(type === 'bedrock' ? getBedrockPacks() : getJavaPacks()); }
-  function save(packs: Pack[]) { type === 'bedrock' ? saveBedrockPacks(packs) : saveJavaPacks(packs); }
-
-  function openAdd() { setEditPack(null); setForm({ name: '', description: '', type: 'PvP', resolution: '16x', fps: '', tags: '', previewImage: '', downloadUrl: '' }); setShowModal(true); }
-  function openEdit(p: Pack) { setEditPack(p); setForm({ name: p.name, description: p.description, type: p.type, resolution: p.resolution || '16x', fps: p.fps || '', tags: (p.tags || []).join(', '), previewImage: p.previewImage || '', downloadUrl: p.downloadUrl || '' }); setShowModal(true); }
+  function openAdd() { setEditPack(null); setForm({ name: '', description: '', type: 'PvP', resolution: '16x', fps: '', tags: '', previewImage: '', downloadUrl: '', mcVersion: '' }); setShowModal(true); }
+  function openEdit(p: Pack) { setEditPack(p); setForm({ name: p.name, description: p.description, type: p.type, resolution: p.resolution || '16x', fps: p.fps || '', tags: (p.tags || []).join(', '), previewImage: p.previewImage || '', downloadUrl: p.downloadUrl || '', mcVersion: (p as any).mcVersion || '' }); setShowModal(true); }
 
   function doSave() {
     const updated = [...packs];
+    const packData = { ...form, tags: form.tags.split(',').map(t => t.trim()).filter(Boolean) };
     if (editPack) {
       const idx = updated.findIndex(p => p.id === editPack.id);
-      if (idx >= 0) updated[idx] = { ...updated[idx], ...form, tags: form.tags.split(',').map(t => t.trim()).filter(Boolean) };
+      if (idx >= 0) updated[idx] = { ...updated[idx], ...packData };
     } else {
-      updated.push({ id: uid(), ...form, tags: form.tags.split(',').map(t => t.trim()).filter(Boolean), downloads: 0, createdAt: new Date().toISOString() });
+      updated.push({ id: uid(), ...packData, downloads: 0, createdAt: new Date().toISOString() });
     }
-    save(updated);
+    savePacks(updated);
     setPacks(updated);
     setShowModal(false);
-    showMsg('Đã lưu pack');
+    showToast('Đã lưu pack');
   }
 
   function del(id: string) {
     if (!confirm('Xóa pack?')) return;
     const updated = packs.filter(p => p.id !== id);
-    save(updated);
+    savePacks(updated);
     setPacks(updated);
-    showMsg('Đã xóa pack');
+    showToast('Đã xóa');
   }
+
+  const label = type === 'bedrock' ? 'Bedrock' : 'Java';
+  const color = type === 'bedrock' ? '#00ffff' : '#8b5cf6';
 
   return (
     <div>
-      <div style={{ marginBottom: 16 }}>
-        <button className="btn-cyber" onClick={openAdd}>+ Thêm Pack {type === 'bedrock' ? 'Bedrock' : 'Java'}</button>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+        <div style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.9rem', fontWeight: 600 }}>
+          Quản Lý Pack {label} ({packs.length} packs)
+        </div>
+        <button onClick={openAdd} className="btn-cyber" style={{ fontSize: '0.78rem' }}>+ Thêm Pack</button>
       </div>
-      <div className="card-cyber" style={{ overflowX: 'auto' }}>
-        <table className="table-cyber">
-          <thead>
-            <tr>
-              <th>Tên</th>
-              <th>Loại</th>
-              {type === 'java' && <><th>Res</th><th>FPS</th></>}
-              <th>Downloads</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {packs.map(p => (
-              <tr key={p.id}>
-                <td style={{ fontWeight: 600 }}>{p.name}</td>
-                <td>{p.type}</td>
-                {type === 'java' && <><td>{p.resolution}</td><td>{p.fps}</td></>}
-                <td style={{ color: '#00ffff' }}>{p.downloads?.toLocaleString()}</td>
-                <td>
-                  <div style={{ display: 'flex', gap: 6 }}>
-                    <button onClick={() => openEdit(p)} style={{ background: 'none', border: '1px solid rgba(255,165,0,0.4)', color: 'orange', padding: '3px 8px', borderRadius: 4, cursor: 'pointer', fontSize: '0.75rem' }}>Sửa</button>
-                    <button onClick={() => del(p.id)} style={{ background: 'none', border: '1px solid rgba(255,60,60,0.4)', color: '#ff6464', padding: '3px 8px', borderRadius: 4, cursor: 'pointer', fontSize: '0.75rem' }}>Xóa</button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {packs.map(p => (
+          <div key={p.id} className="card-cyber" style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 12, borderColor: `${color}15` }}>
+            {p.previewImage && (
+              <div style={{ width: 52, height: 40, borderRadius: 6, overflow: 'hidden', flexShrink: 0 }}>
+                <img src={p.previewImage} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              </div>
+            )}
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ color: 'white', fontWeight: 600, fontSize: '0.88rem', marginBottom: 3 }}>{p.name}</div>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <span style={{ background: `${color}15`, border: `1px solid ${color}30`, color, padding: '1px 6px', borderRadius: 3, fontSize: '0.68rem', fontWeight: 700 }}>{p.type}</span>
+                {type === 'java' && p.resolution && <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.7rem' }}>{p.resolution}</span>}
+                <span style={{ color: 'rgba(255,255,255,0.35)', fontSize: '0.7rem' }}>↓ {p.downloads?.toLocaleString()}</span>
+                {(p as any).mcVersion && <span style={{ color: 'rgba(255,255,255,0.35)', fontSize: '0.7rem' }}>{(p as any).mcVersion}</span>}
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
+              <button onClick={() => openEdit(p)} style={{ background: 'none', border: 'none', color: 'rgba(255,165,0,0.6)', cursor: 'pointer', fontSize: '1rem', padding: 4 }}>✏️</button>
+              <button onClick={() => del(p.id)} style={{ background: 'none', border: 'none', color: 'rgba(255,80,80,0.6)', cursor: 'pointer', fontSize: '1rem', padding: 4 }}>🗑️</button>
+            </div>
+          </div>
+        ))}
       </div>
 
       {showModal && (
         <div className="modal-backdrop" onClick={e => e.target === e.currentTarget && setShowModal(false)}>
           <div className="modal-cyber">
-            <h3 style={{ color: '#00ffff', fontWeight: 700, marginBottom: 20 }}>{editPack ? 'Sửa' : 'Thêm'} Pack {type === 'bedrock' ? 'Bedrock' : 'Java'}</h3>
+            <h3 style={{ color, fontWeight: 700, marginBottom: 20 }}>{editPack ? 'Sửa' : 'Thêm'} Pack {label}</h3>
             {(['name', 'description', 'previewImage', 'downloadUrl'] as const).map(field => (
               <div key={field} style={{ marginBottom: 12 }}>
                 <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: 4 }}>
-                  {field === 'name' ? 'Tên' : field === 'description' ? 'Mô tả' : field === 'previewImage' ? 'Preview URL' : 'Download URL'}
+                  {field === 'name' ? 'Tên Pack' : field === 'description' ? 'Mô tả' : field === 'previewImage' ? 'Preview URL' : 'Download URL'}
                 </label>
                 <input className="input-cyber" value={form[field]} onChange={e => setForm(f => ({ ...f, [field]: e.target.value }))} />
               </div>
             ))}
+            <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+              <div style={{ flex: 1 }}>
+                <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: 4 }}>Loại</label>
+                <input className="input-cyber" value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))} />
+              </div>
+              <div style={{ flex: 1 }}>
+                <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: 4 }}>MC Version</label>
+                <input className="input-cyber" value={form.mcVersion} onChange={e => setForm(f => ({ ...f, mcVersion: e.target.value }))} placeholder="1.20 - 1.21" />
+              </div>
+            </div>
             {type === 'java' && (
-              <div style={{ display: 'flex', gap: 12, marginBottom: 12 }}>
+              <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
                 <div style={{ flex: 1 }}>
                   <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: 4 }}>Resolution</label>
                   <select className="input-cyber" value={form.resolution} onChange={e => setForm(f => ({ ...f, resolution: e.target.value }))}>
@@ -288,21 +309,17 @@ function PacksTab({ type, showMsg }: { type: 'bedrock' | 'java'; showMsg: (m: st
                 </div>
                 <div style={{ flex: 1 }}>
                   <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: 4 }}>FPS</label>
-                  <input className="input-cyber" value={form.fps} onChange={e => setForm(f => ({ ...f, fps: e.target.value }))} />
+                  <input className="input-cyber" value={form.fps} onChange={e => setForm(f => ({ ...f, fps: e.target.value }))} placeholder="High FPS" />
                 </div>
               </div>
             )}
-            <div style={{ marginBottom: 12 }}>
-              <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: 4 }}>Loại</label>
-              <input className="input-cyber" value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))} />
-            </div>
             <div style={{ marginBottom: 20 }}>
-              <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: 4 }}>Tags (phân cách bằng dấu phẩy)</label>
-              <input className="input-cyber" value={form.tags} onChange={e => setForm(f => ({ ...f, tags: e.target.value }))} />
+              <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: 4 }}>Tags (dấu phẩy)</label>
+              <input className="input-cyber" value={form.tags} onChange={e => setForm(f => ({ ...f, tags: e.target.value }))} placeholder="PvP, FPS Boost..." />
             </div>
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-              <button onClick={() => setShowModal(false)} className="btn-purple">Hủy</button>
-              <button onClick={doSave} className="btn-cyber">Lưu</button>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button onClick={() => setShowModal(false)} className="btn-purple" style={{ flex: 1 }}>Hủy</button>
+              <button onClick={doSave} className="btn-cyber" style={{ flex: 1 }}>Lưu</button>
             </div>
           </div>
         </div>
@@ -311,19 +328,20 @@ function PacksTab({ type, showMsg }: { type: 'bedrock' | 'java'; showMsg: (m: st
   );
 }
 
-function PatchTab({ showMsg }: { showMsg: (m: string, e?: boolean) => void }) {
-  const [subTab, setSubTab] = useState<'patch' | 'nopatch'>('patch');
+/* ─── Patch ─── */
+function PatchTab({ showToast }: { showToast: (m: string, e?: boolean) => void }) {
+  const [sub, setSub] = useState<'patch' | 'nopatch'>('patch');
   const [items, setItems] = useState<Patch[]>([]);
   const [showModal, setShowModal] = useState(false);
   const [editItem, setEditItem] = useState<Patch | null>(null);
-  const [form, setForm] = useState({ name: '', description: '', mcVersion: '', previewImage: '', downloadUrl: '' });
+  const [form, setForm] = useState({ name: '', description: '', mcVersion: '', patchCategory: '', previewImage: '', downloadUrl: '' });
 
-  useEffect(() => { setItems(subTab === 'patch' ? getPatches() : getNoPatches()); }, [subTab]);
+  useEffect(() => { setItems(sub === 'patch' ? getPatches() : getNoPatches()); }, [sub]);
 
-  function save(items: Patch[]) { subTab === 'patch' ? savePatches(items) : saveNoPatches(items); }
+  function saveFn(items: Patch[]) { sub === 'patch' ? savePatches(items) : saveNoPatches(items); }
 
-  function openAdd() { setEditItem(null); setForm({ name: '', description: '', mcVersion: '', previewImage: '', downloadUrl: '' }); setShowModal(true); }
-  function openEdit(p: Patch) { setEditItem(p); setForm({ name: p.name, description: p.description, mcVersion: p.mcVersion, previewImage: p.previewImage || '', downloadUrl: p.downloadUrl || '' }); setShowModal(true); }
+  function openAdd() { setEditItem(null); setForm({ name: '', description: '', mcVersion: '', patchCategory: '', previewImage: '', downloadUrl: '' }); setShowModal(true); }
+  function openEdit(p: Patch) { setEditItem(p); setForm({ name: p.name, description: p.description, mcVersion: p.mcVersion, patchCategory: (p as any).patchCategory || '', previewImage: p.previewImage || '', downloadUrl: p.downloadUrl || '' }); setShowModal(true); }
 
   function doSave() {
     const updated = [...items];
@@ -331,65 +349,80 @@ function PatchTab({ showMsg }: { showMsg: (m: string, e?: boolean) => void }) {
       const idx = updated.findIndex(p => p.id === editItem.id);
       if (idx >= 0) updated[idx] = { ...updated[idx], ...form };
     } else {
-      updated.push({ id: uid(), ...form, downloads: 0, patchType: subTab, createdAt: new Date().toISOString() });
+      updated.push({ id: uid(), ...form, downloads: 0, patchType: sub, createdAt: new Date().toISOString() });
     }
-    save(updated);
+    saveFn(updated);
     setItems(updated);
     setShowModal(false);
-    showMsg('Đã lưu');
+    showToast('Đã lưu');
   }
 
   function del(id: string) {
     if (!confirm('Xóa?')) return;
     const updated = items.filter(p => p.id !== id);
-    save(updated);
+    saveFn(updated);
     setItems(updated);
-    showMsg('Đã xóa');
+    showToast('Đã xóa');
   }
+
+  const patchColor = sub === 'patch' ? '#ff6b00' : '#ffd700';
 
   return (
     <div>
-      <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-        <button className={`tab-btn ${subTab === 'patch' ? 'active' : ''}`} onClick={() => setSubTab('patch')}>Có Patch</button>
-        <button className={`tab-btn ${subTab === 'nopatch' ? 'active' : ''}`} onClick={() => setSubTab('nopatch')}>No Patch</button>
-        <button className="btn-cyber" onClick={openAdd} style={{ marginLeft: 'auto' }}>+ Thêm</button>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
+        <button onClick={() => setSub('patch')} style={{ padding: '5px 14px', borderRadius: 20, cursor: 'pointer', fontWeight: 600, fontSize: '0.8rem', background: sub === 'patch' ? 'rgba(255,107,0,0.15)' : 'transparent', border: `1px solid ${sub === 'patch' ? 'rgba(255,107,0,0.5)' : 'rgba(255,255,255,0.15)'}`, color: sub === 'patch' ? '#ff6b00' : 'rgba(255,255,255,0.5)' }}>
+          Có Patch ({getPatches().length})
+        </button>
+        <button onClick={() => setSub('nopatch')} style={{ padding: '5px 14px', borderRadius: 20, cursor: 'pointer', fontWeight: 600, fontSize: '0.8rem', background: sub === 'nopatch' ? 'rgba(255,215,0,0.12)' : 'transparent', border: `1px solid ${sub === 'nopatch' ? 'rgba(255,215,0,0.4)' : 'rgba(255,255,255,0.15)'}`, color: sub === 'nopatch' ? '#ffd700' : 'rgba(255,255,255,0.5)' }}>
+          No Patch ({getNoPatches().length})
+        </button>
+        <button onClick={openAdd} className="btn-cyber" style={{ marginLeft: 'auto', fontSize: '0.78rem' }}>+ Thêm mới</button>
       </div>
-      <div className="card-cyber" style={{ overflowX: 'auto' }}>
-        <table className="table-cyber">
-          <thead><tr><th>Tên</th><th>Phiên bản</th><th>Downloads</th><th>Actions</th></tr></thead>
-          <tbody>
-            {items.map(p => (
-              <tr key={p.id}>
-                <td style={{ fontWeight: 600 }}>{p.name}</td>
-                <td>{p.mcVersion}</td>
-                <td style={{ color: '#00ffff' }}>{p.downloads?.toLocaleString()}</td>
-                <td>
-                  <div style={{ display: 'flex', gap: 6 }}>
-                    <button onClick={() => openEdit(p)} style={{ background: 'none', border: '1px solid rgba(255,165,0,0.4)', color: 'orange', padding: '3px 8px', borderRadius: 4, cursor: 'pointer', fontSize: '0.75rem' }}>Sửa</button>
-                    <button onClick={() => del(p.id)} style={{ background: 'none', border: '1px solid rgba(255,60,60,0.4)', color: '#ff6464', padding: '3px 8px', borderRadius: 4, cursor: 'pointer', fontSize: '0.75rem' }}>Xóa</button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+
+      <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.85rem', marginBottom: 10 }}>
+        Danh sách {sub === 'patch' ? 'Patch' : 'No Patch'}
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {items.map(p => (
+          <div key={p.id} className="card-cyber" style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 12, borderColor: `${patchColor}15` }}>
+            <div style={{ width: 40, height: 40, borderRadius: 8, background: `${patchColor}12`, border: `1px solid ${patchColor}25`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem', color: patchColor, flexShrink: 0 }}>
+              {sub === 'patch' ? '✕' : '◈'}
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ color: 'white', fontWeight: 600, fontSize: '0.88rem', marginBottom: 3 }}>{p.name}</div>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                {(p as any).patchCategory && (
+                  <span style={{ background: `${patchColor}12`, border: `1px solid ${patchColor}30`, color: patchColor, padding: '1px 6px', borderRadius: 3, fontSize: '0.68rem', fontWeight: 700 }}>{(p as any).patchCategory}</span>
+                )}
+                <span style={{ color: 'rgba(255,255,255,0.35)', fontSize: '0.7rem' }}>{p.mcVersion}</span>
+                <span style={{ color: 'rgba(255,255,255,0.35)', fontSize: '0.7rem' }}>↓ {p.downloads?.toLocaleString()}</span>
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
+              <button onClick={() => openEdit(p)} style={{ background: 'none', border: 'none', color: 'rgba(255,165,0,0.6)', cursor: 'pointer', fontSize: '1rem', padding: 4 }}>✏️</button>
+              <button onClick={() => del(p.id)} style={{ background: 'none', border: 'none', color: 'rgba(255,80,80,0.6)', cursor: 'pointer', fontSize: '1rem', padding: 4 }}>🗑️</button>
+            </div>
+          </div>
+        ))}
+        {items.length === 0 && <div className="card-cyber" style={{ padding: '30px', textAlign: 'center', color: 'rgba(255,255,255,0.3)' }}>Chưa có mục nào</div>}
       </div>
 
       {showModal && (
         <div className="modal-backdrop" onClick={e => e.target === e.currentTarget && setShowModal(false)}>
           <div className="modal-cyber">
-            <h3 style={{ color: '#00ffff', fontWeight: 700, marginBottom: 20 }}>{editItem ? 'Sửa' : 'Thêm'}</h3>
-            {(['name', 'description', 'mcVersion', 'previewImage', 'downloadUrl'] as const).map(field => (
+            <h3 style={{ color: patchColor, fontWeight: 700, marginBottom: 20 }}>{editItem ? 'Sửa' : 'Thêm'} Patch</h3>
+            {(['name', 'description', 'mcVersion', 'patchCategory', 'previewImage', 'downloadUrl'] as const).map(field => (
               <div key={field} style={{ marginBottom: 12 }}>
                 <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: 4 }}>
-                  {field === 'name' ? 'Tên' : field === 'description' ? 'Mô tả' : field === 'mcVersion' ? 'Phiên bản MC' : field === 'previewImage' ? 'Preview URL' : 'Download URL'}
+                  {field === 'name' ? 'Tên' : field === 'description' ? 'Mô tả' : field === 'mcVersion' ? 'MC Version' : field === 'patchCategory' ? 'Loại Patch' : field === 'previewImage' ? 'Preview URL' : 'Download URL'}
                 </label>
                 <input className="input-cyber" value={form[field]} onChange={e => setForm(f => ({ ...f, [field]: e.target.value }))} />
               </div>
             ))}
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-              <button onClick={() => setShowModal(false)} className="btn-purple">Hủy</button>
-              <button onClick={doSave} className="btn-cyber">Lưu</button>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button onClick={() => setShowModal(false)} className="btn-purple" style={{ flex: 1 }}>Hủy</button>
+              <button onClick={doSave} className="btn-cyber" style={{ flex: 1 }}>Lưu</button>
             </div>
           </div>
         </div>
@@ -398,11 +431,14 @@ function PatchTab({ showMsg }: { showMsg: (m: string, e?: boolean) => void }) {
   );
 }
 
-function PvpTab({ showMsg }: { showMsg: (m: string, e?: boolean) => void }) {
+/* ─── PvP ─── */
+function PvpTab({ showToast }: { showToast: (m: string, e?: boolean) => void }) {
   const [players, setPlayers] = useState<PvpPlayer[]>(getPvpPlayers());
   const [showModal, setShowModal] = useState(false);
   const [editPlayer, setEditPlayer] = useState<PvpPlayer | null>(null);
   const [form, setForm] = useState({ username: '', avatar: '', mode: 'sword' as PvpMode, rank: 'bronze' as PvpRank, points: 0, wins: 0, losses: 0 });
+
+  const sorted = [...players].sort((a, b) => b.points - a.points);
 
   function openAdd() { setEditPlayer(null); setForm({ username: '', avatar: '', mode: 'sword', rank: 'bronze', points: 0, wins: 0, losses: 0 }); setShowModal(true); }
   function openEdit(p: PvpPlayer) { setEditPlayer(p); setForm({ username: p.username, avatar: p.avatar || '', mode: p.mode, rank: p.rank, points: p.points, wins: p.wins, losses: p.losses }); setShowModal(true); }
@@ -418,7 +454,7 @@ function PvpTab({ showMsg }: { showMsg: (m: string, e?: boolean) => void }) {
     savePvpPlayers(updated);
     setPlayers(updated);
     setShowModal(false);
-    showMsg('Đã lưu player');
+    showToast('Đã lưu player');
   }
 
   function del(id: string) {
@@ -426,60 +462,61 @@ function PvpTab({ showMsg }: { showMsg: (m: string, e?: boolean) => void }) {
     const updated = players.filter(p => p.id !== id);
     savePvpPlayers(updated);
     setPlayers(updated);
-    showMsg('Đã xóa');
+    showToast('Đã xóa');
   }
 
   return (
     <div>
-      <div style={{ marginBottom: 16 }}>
-        <button className="btn-cyber" onClick={openAdd}>+ Thêm Player</button>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+        <div style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.9rem', fontWeight: 600 }}>
+          Bảng Xếp Hạng PvP ({players.length} players)
+        </div>
+        <button onClick={openAdd} className="btn-cyber" style={{ fontSize: '0.78rem' }}>+ Thêm Player</button>
       </div>
-      <div className="card-cyber" style={{ overflowX: 'auto' }}>
-        <table className="table-cyber">
-          <thead><tr><th>Avatar</th><th>Username</th><th>Mode</th><th>Rank</th><th>Điểm</th><th>Thắng</th><th>Thua</th><th>Actions</th></tr></thead>
-          <tbody>
-            {[...players].sort((a, b) => b.points - a.points).map(p => (
-              <tr key={p.id}>
-                <td>
-                  <div style={{ width: 30, height: 30, borderRadius: '50%', overflow: 'hidden', background: '#111', border: '1px solid rgba(0,255,255,0.2)' }}>
-                    {p.avatar ? <img src={p.avatar} alt={p.username} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (
-                      <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#00ffff', fontSize: '0.75rem', fontWeight: 800 }}>{p.username[0]?.toUpperCase()}</div>
-                    )}
-                  </div>
-                </td>
-                <td style={{ fontWeight: 600 }}>{p.username}</td>
-                <td>{p.mode === 'sword' ? '⚔️' : '💎'}</td>
-                <td>{RANKS.find(r => r.key === p.rank)?.label || p.rank}</td>
-                <td style={{ color: '#ff6b00' }}>{p.points}</td>
-                <td style={{ color: '#00ff88' }}>{p.wins}</td>
-                <td style={{ color: '#ff6464' }}>{p.losses}</td>
-                <td>
-                  <div style={{ display: 'flex', gap: 4 }}>
-                    <button onClick={() => openEdit(p)} style={{ background: 'none', border: '1px solid rgba(255,165,0,0.4)', color: 'orange', padding: '3px 8px', borderRadius: 4, cursor: 'pointer', fontSize: '0.7rem' }}>Sửa</button>
-                    <button onClick={() => del(p.id)} style={{ background: 'none', border: '1px solid rgba(255,60,60,0.4)', color: '#ff6464', padding: '3px 8px', borderRadius: 4, cursor: 'pointer', fontSize: '0.7rem' }}>Xóa</button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        {sorted.map((p, idx) => {
+          const rankInfo = RANKS.find(r => r.key === p.rank) || RANKS[0];
+          return (
+            <div key={p.id} className="card-cyber" style={{ padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
+              <div style={{ width: 24, textAlign: 'center', color: 'rgba(255,255,255,0.35)', fontSize: '0.8rem', fontWeight: 700 }}>#{idx + 1}</div>
+              <div style={{ width: 36, height: 36, borderRadius: '50%', overflow: 'hidden', background: '#111', border: `2px solid ${rankInfo.color}40`, flexShrink: 0 }}>
+                {p.avatar ? <img src={p.avatar} alt={p.username} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (
+                  <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: rankInfo.color, fontSize: '0.85rem', fontWeight: 800 }}>{p.username[0]?.toUpperCase()}</div>
+                )}
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ color: 'white', fontWeight: 600, fontSize: '0.85rem', marginBottom: 2 }}>{p.username}</div>
+                <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                  <span className={rankInfo.class}>{rankInfo.label}</span>
+                  <span style={{ color: 'rgba(255,255,255,0.35)', fontSize: '0.7rem' }}>{p.mode === 'sword' ? 'Sword' : 'Crystal'}</span>
+                  <span style={{ color: '#00ff88', fontSize: '0.7rem' }}>{p.wins}W</span>
+                  <span style={{ color: '#ff6464', fontSize: '0.7rem' }}>{p.losses}L</span>
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: 4 }}>
+                <button onClick={() => openEdit(p)} style={{ background: 'none', border: 'none', color: 'rgba(255,165,0,0.6)', cursor: 'pointer', fontSize: '1rem', padding: 4 }}>✏️</button>
+                <button onClick={() => del(p.id)} style={{ background: 'none', border: 'none', color: 'rgba(255,80,80,0.6)', cursor: 'pointer', fontSize: '1rem', padding: 4 }}>🗑️</button>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       {showModal && (
         <div className="modal-backdrop" onClick={e => e.target === e.currentTarget && setShowModal(false)}>
           <div className="modal-cyber">
-            <h3 style={{ color: '#00ffff', fontWeight: 700, marginBottom: 20 }}>{editPlayer ? 'Sửa Player' : 'Thêm Player'}</h3>
-            <div style={{ marginBottom: 12 }}><label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: 4 }}>Username</label><input className="input-cyber" value={form.username} onChange={e => setForm(f => ({ ...f, username: e.target.value }))} /></div>
+            <h3 style={{ color: '#00ffff', fontWeight: 700, marginBottom: 20 }}>{editPlayer ? 'Sửa' : 'Thêm'} người chơi</h3>
+            <div style={{ marginBottom: 12 }}><label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: 4 }}>Tên</label><input className="input-cyber" value={form.username} onChange={e => setForm(f => ({ ...f, username: e.target.value }))} /></div>
             <div style={{ marginBottom: 12 }}><label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: 4 }}>Avatar URL</label><input className="input-cyber" value={form.avatar} onChange={e => setForm(f => ({ ...f, avatar: e.target.value }))} /></div>
-            <div style={{ display: 'flex', gap: 12, marginBottom: 12 }}>
+            <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+              <div style={{ flex: 1 }}><label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: 4 }}>Rank</label>
+                <select className="input-cyber" value={form.rank} onChange={e => setForm(f => ({ ...f, rank: e.target.value as PvpRank }))}>
+                  <option value="bronze">Đồng</option><option value="silver">Bạc</option><option value="platinum">Bạch Kim</option><option value="diamond">Kim Cương</option><option value="pro">Pro</option>
+                </select>
+              </div>
               <div style={{ flex: 1 }}><label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: 4 }}>Mode</label>
                 <select className="input-cyber" value={form.mode} onChange={e => setForm(f => ({ ...f, mode: e.target.value as PvpMode }))}>
                   <option value="sword">Sword</option><option value="crystal">Crystal</option>
-                </select>
-              </div>
-              <div style={{ flex: 1 }}><label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: 4 }}>Rank</label>
-                <select className="input-cyber" value={form.rank} onChange={e => setForm(f => ({ ...f, rank: e.target.value as PvpRank }))}>
-                  {RANKS.map(r => <option key={r.key} value={r.key}>{r.label}</option>)}
                 </select>
               </div>
             </div>
@@ -491,9 +528,9 @@ function PvpTab({ showMsg }: { showMsg: (m: string, e?: boolean) => void }) {
                 </div>
               ))}
             </div>
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-              <button onClick={() => setShowModal(false)} className="btn-purple">Hủy</button>
-              <button onClick={doSave} className="btn-cyber">Lưu</button>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button onClick={() => setShowModal(false)} className="btn-purple" style={{ flex: 1 }}>Hủy</button>
+              <button onClick={doSave} className="btn-cyber" style={{ flex: 1 }}>Lưu</button>
             </div>
           </div>
         </div>
@@ -502,212 +539,228 @@ function PvpTab({ showMsg }: { showMsg: (m: string, e?: boolean) => void }) {
   );
 }
 
-function SettingsTab({ showMsg }: { showMsg: (m: string, e?: boolean) => void }) {
-  const [settings, setSettingsLocal] = useState<SiteSettings>(getSettings());
-  const adminUser = getCurrentUser();
-  const [avatarInput, setAvatarInput] = useState(adminUser?.avatar || '');
-  const [pwForm, setPwForm] = useState({ current: '', newPw: '', confirm: '' });
+/* ─── Settings ─── */
+function SettingsTab({ showToast }: { showToast: (m: string, e?: boolean) => void }) {
+  const [settings, setS] = useState<SiteSettings>(getSettings());
 
-  function save() {
-    saveSettings(settings);
-    showMsg('Đã lưu cài đặt! Tải lại trang để thấy thay đổi.');
-  }
-
-  function saveAdminAvatar() {
-    updateCurrentUser({ avatar: avatarInput });
-    const updated = { ...settings, heroAvatar: avatarInput };
-    setSettingsLocal(updated);
-    saveSettings(updated);
-    showMsg('Đã cập nhật avatar');
-  }
-
-  function saveAdminPw() {
-    if (!adminUser) return;
-    if (pwForm.current !== adminUser.password) { showMsg('Mật khẩu hiện tại không đúng', true); return; }
-    if (pwForm.newPw.length < 6) { showMsg('Mật khẩu mới quá ngắn', true); return; }
-    if (pwForm.newPw !== pwForm.confirm) { showMsg('Mật khẩu mới không khớp', true); return; }
-    updateCurrentUser({ password: pwForm.newPw });
-    setPwForm({ current: '', newPw: '', confirm: '' });
-    showMsg('Đã đổi mật khẩu');
-  }
+  function save() { saveSettings(settings); showToast('Đã lưu cài đặt'); }
 
   return (
-    <div style={{ display: 'grid', gap: 20 }}>
-      {/* Site Info */}
-      <div className="card-cyber" style={{ padding: 24 }}>
-        <h3 style={{ color: '#00ffff', fontWeight: 700, marginBottom: 16 }}>Thông Tin Website</h3>
-        <div style={{ display: 'grid', gap: 12, gridTemplateColumns: '1fr 1fr' }}>
-          <div>
-            <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: 4 }}>Logo Text</label>
-            <input className="input-cyber" value={settings.logoText} onChange={e => setSettingsLocal(s => ({ ...s, logoText: e.target.value }))} />
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div className="card-cyber" style={{ padding: 20 }}>
+        <div style={{ color: '#00ffff', fontWeight: 700, marginBottom: 14, display: 'flex', alignItems: 'center', gap: 6 }}>▣ Logo Website</div>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 12 }}>
+          <div style={{ width: 40, height: 40, borderRadius: '50%', overflow: 'hidden', background: '#111', border: '1px solid rgba(0,255,255,0.3)', flexShrink: 0 }}>
+            {settings.heroAvatar && <img src={settings.heroAvatar} alt="logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
           </div>
-          <div>
-            <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: 4 }}>Hero Bio</label>
-            <input className="input-cyber" value={settings.heroBio} onChange={e => setSettingsLocal(s => ({ ...s, heroBio: e.target.value }))} />
-          </div>
-          <div>
-            <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: 4 }}>Discord URL</label>
-            <input className="input-cyber" value={settings.discord || ''} onChange={e => setSettingsLocal(s => ({ ...s, discord: e.target.value }))} />
-          </div>
-          <div>
-            <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: 4 }}>YouTube URL</label>
-            <input className="input-cyber" value={settings.youtube || ''} onChange={e => setSettingsLocal(s => ({ ...s, youtube: e.target.value }))} />
-          </div>
-          <div>
-            <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: 4 }}>TikTok URL</label>
-            <input className="input-cyber" value={settings.tiktok || ''} onChange={e => setSettingsLocal(s => ({ ...s, tiktok: e.target.value }))} />
-          </div>
+          <input className="input-cyber" value={settings.heroAvatar || ''} onChange={e => setS(s => ({ ...s, heroAvatar: e.target.value }))} placeholder="URL ảnh logo..." style={{ flex: 1 }} />
+          <button onClick={save} className="btn-cyber" style={{ whiteSpace: 'nowrap', fontSize: '0.78rem' }}>Lưu</button>
         </div>
-        <button onClick={save} className="btn-cyber" style={{ marginTop: 16 }}>Lưu Cài Đặt</button>
       </div>
 
-      {/* Section Colors */}
-      <div className="card-cyber" style={{ padding: 24 }}>
-        <h3 style={{ color: '#00ffff', fontWeight: 700, marginBottom: 16 }}>Màu Sắc Các Mục</h3>
-        <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
-          {(Object.keys(settings.sectionColors || {}) as Array<keyof typeof settings.sectionColors>).map(key => (
-            <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <input type="color" value={settings.sectionColors?.[key] || '#00ffff'} onChange={e => setSettingsLocal(s => ({ ...s, sectionColors: { ...s.sectionColors, [key]: e.target.value } }))}
-                style={{ width: 36, height: 36, border: 'none', background: 'none', cursor: 'pointer', borderRadius: 4 }} />
-              <span style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.85rem', textTransform: 'capitalize' }}>{key}</span>
-            </div>
-          ))}
-        </div>
-        <button onClick={save} className="btn-cyber" style={{ marginTop: 16 }}>Lưu Màu</button>
-      </div>
-
-      {/* About Content */}
-      <div className="card-cyber" style={{ padding: 24 }}>
-        <h3 style={{ color: '#8b5cf6', fontWeight: 700, marginBottom: 16 }}>Nội Dung Trang About</h3>
-        <div style={{ marginBottom: 12 }}>
-          <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: 4 }}>Bio</label>
-          <textarea className="input-cyber" rows={3} value={settings.aboutContent?.bio || ''} onChange={e => setSettingsLocal(s => ({ ...s, aboutContent: { ...s.aboutContent, bio: e.target.value } }))} style={{ resize: 'vertical' }} />
-        </div>
-        <h4 style={{ color: 'rgba(255,255,255,0.6)', fontWeight: 600, marginBottom: 12, fontSize: '0.9rem' }}>Thành tích</h4>
-        {(settings.aboutContent?.achievements || []).map((ach, idx) => (
-          <div key={idx} style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
-            <input className="input-cyber" style={{ width: 50 }} value={ach.icon} onChange={e => {
-              const achs = [...(settings.aboutContent?.achievements || [])];
-              achs[idx] = { ...achs[idx], icon: e.target.value };
-              setSettingsLocal(s => ({ ...s, aboutContent: { ...s.aboutContent, achievements: achs } }));
-            }} placeholder="🏆" />
-            <input className="input-cyber" style={{ flex: 1 }} value={ach.title} onChange={e => {
-              const achs = [...(settings.aboutContent?.achievements || [])];
-              achs[idx] = { ...achs[idx], title: e.target.value };
-              setSettingsLocal(s => ({ ...s, aboutContent: { ...s.aboutContent, achievements: achs } }));
-            }} placeholder="Tên thành tích" />
-            <input className="input-cyber" style={{ flex: 2 }} value={ach.desc} onChange={e => {
-              const achs = [...(settings.aboutContent?.achievements || [])];
-              achs[idx] = { ...achs[idx], desc: e.target.value };
-              setSettingsLocal(s => ({ ...s, aboutContent: { ...s.aboutContent, achievements: achs } }));
-            }} placeholder="Mô tả" />
+      <div className="card-cyber" style={{ padding: 20 }}>
+        <div style={{ color: '#00ffff', fontWeight: 700, marginBottom: 14, display: 'flex', alignItems: 'center', gap: 6 }}>◎ Social Links</div>
+        {[{ label: 'Discord', key: 'discord' }, { label: 'YouTube', key: 'youtube' }, { label: 'TikTok', key: 'tiktok' }].map(s => (
+          <div key={s.key} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+            <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.82rem', width: 60 }}>{s.label}</span>
+            <input className="input-cyber" value={(settings as any)[s.key] || ''} onChange={e => setS(prev => ({ ...prev, [s.key]: e.target.value }))} placeholder={`https://...`} style={{ flex: 1 }} />
           </div>
         ))}
-        <button onClick={save} className="btn-cyber" style={{ marginTop: 12 }}>Lưu About</button>
+        <button onClick={save} className="btn-cyber" style={{ marginTop: 4, fontSize: '0.82rem' }}>Lưu Social Links</button>
       </div>
 
-      {/* Admin Avatar */}
-      <div className="card-cyber" style={{ padding: 24 }}>
-        <h3 style={{ color: 'gold', fontWeight: 700, marginBottom: 16 }}>Avatar Admin</h3>
-        {avatarInput && <img src={avatarInput} alt="preview" style={{ width: 70, height: 70, borderRadius: '50%', objectFit: 'cover', border: '2px solid gold', marginBottom: 12 }} onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />}
-        <input className="input-cyber" value={avatarInput} onChange={e => setAvatarInput(e.target.value)} placeholder="https://..." style={{ marginBottom: 12 }} />
-        <button onClick={saveAdminAvatar} className="btn-cyber">Lưu Avatar</button>
-      </div>
-
-      {/* Admin Password */}
-      <div className="card-cyber" style={{ padding: 24 }}>
-        <h3 style={{ color: 'gold', fontWeight: 700, marginBottom: 16 }}>Đổi Mật Khẩu Admin</h3>
-        {(['current', 'newPw', 'confirm'] as const).map(field => (
-          <div key={field} style={{ marginBottom: 12 }}>
-            <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: 4 }}>
-              {field === 'current' ? 'Mật khẩu hiện tại' : field === 'newPw' ? 'Mật khẩu mới' : 'Xác nhận'}
-            </label>
-            <input className="input-cyber" type="password" value={pwForm[field]} onChange={e => setPwForm(f => ({ ...f, [field]: e.target.value }))} />
+      <div className="card-cyber" style={{ padding: 20 }}>
+        <div style={{ color: '#00ffff', fontWeight: 700, marginBottom: 14 }}>Màu Viền Section</div>
+        {(Object.keys(settings.sectionColors || {}) as Array<keyof typeof settings.sectionColors>).map(key => (
+          <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
+            <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.82rem', width: 80, textTransform: 'capitalize' }}>{key}</span>
+            <input type="color" value={settings.sectionColors?.[key] || '#00ffff'} onChange={e => setS(s => ({ ...s, sectionColors: { ...s.sectionColors, [key]: e.target.value } }))} style={{ width: 36, height: 36, border: 'none', background: 'none', cursor: 'pointer', borderRadius: 6 }} />
+            <input className="input-cyber" value={settings.sectionColors?.[key] || ''} onChange={e => setS(s => ({ ...s, sectionColors: { ...s.sectionColors, [key]: e.target.value } }))} style={{ flex: 1 }} />
           </div>
         ))}
-        <button onClick={saveAdminPw} className="btn-cyber">Đổi Mật Khẩu</button>
+        <button onClick={save} className="btn-cyber" style={{ fontSize: '0.82rem' }}>Lưu Màu</button>
+      </div>
+
+      <div className="card-cyber" style={{ padding: 20 }}>
+        <div style={{ color: '#00ffff', fontWeight: 700, marginBottom: 14 }}>Nội Dung Bio</div>
+        <textarea className="input-cyber" rows={3} value={settings.heroBio} onChange={e => setS(s => ({ ...s, heroBio: e.target.value }))} style={{ resize: 'vertical', marginBottom: 10 }} />
+        <button onClick={save} className="btn-cyber" style={{ fontSize: '0.82rem' }}>Lưu Bio</button>
       </div>
     </div>
   );
 }
 
-function MusicTab({ showMsg }: { showMsg: (m: string, e?: boolean) => void }) {
+/* ─── Playlist ─── */
+function PlaylistTab({ showToast }: { showToast: (m: string, e?: boolean) => void }) {
   const [music, setMusicLocal] = useState(getMusic());
-  const [newVideoId, setNewVideoId] = useState('');
+  const [songName, setSongName] = useState('');
+  const [youtubeUrl, setYoutubeUrl] = useState('');
+
+  function extractVideoId(url: string) {
+    const match = url.match(/(?:v=|youtu\.be\/|\/embed\/)([^&\s?]+)/);
+    return match ? match[1] : url.trim();
+  }
 
   function addSong() {
-    const id = newVideoId.trim();
-    if (!id) return;
-    const updated = { ...music, playlist: [...music.playlist, id] };
-    saveMusic(updated);
-    setMusicLocal(updated);
-    setNewVideoId('');
-    showMsg('Đã thêm bài hát');
+    const id = extractVideoId(youtubeUrl);
+    if (!id) { showToast('Nhập YouTube URL hoặc Video ID', true); return; }
+    const entry = songName.trim() ? { id, name: songName.trim() } : { id, name: id };
+    const playlist = [...(music.playlist || [])];
+    const updated = { ...music, playlist: [...playlist, typeof playlist[0] === 'string' ? id : entry] };
+    const simpleUpdated = { ...music, playlist: [...playlist, id] as string[] };
+    saveMusic(simpleUpdated);
+    setMusicLocal(simpleUpdated);
+    setSongName('');
+    setYoutubeUrl('');
+    showToast('Đã thêm bài hát');
   }
 
   function removeSong(idx: number) {
     const updated = { ...music, playlist: music.playlist.filter((_: string, i: number) => i !== idx) };
     saveMusic(updated);
     setMusicLocal(updated);
-    showMsg('Đã xóa bài hát');
+    showToast('Đã xóa');
   }
 
   return (
-    <div className="card-cyber" style={{ padding: 24 }}>
-      <h3 style={{ color: '#00ffff', fontWeight: 700, marginBottom: 16 }}>🎵 Quản Lý Playlist</h3>
-      <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.82rem', marginBottom: 16 }}>
-        Nhập YouTube Video ID (ví dụ: <code style={{ color: '#00ffff' }}>dQw4w9WgXcQ</code> từ URL youtube.com/watch?v=<strong>dQw4w9WgXcQ</strong>)
+    <div>
+      <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.85rem', marginBottom: 14 }}>
+        Quản lý Playlist ({music.playlist?.length || 0} bài)
       </div>
-      <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
-        <input className="input-cyber" value={newVideoId} onChange={e => setNewVideoId(e.target.value)} placeholder="YouTube Video ID..." style={{ flex: 1 }} onKeyDown={e => e.key === 'Enter' && addSong()} />
-        <button onClick={addSong} className="btn-cyber">Thêm</button>
+      <div className="card-cyber" style={{ padding: 16, marginBottom: 12 }}>
+        <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+          <input className="input-cyber" value={songName} onChange={e => setSongName(e.target.value)} placeholder="Tên bài hát" style={{ flex: 1 }} />
+        </div>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <input className="input-cyber" value={youtubeUrl} onChange={e => setYoutubeUrl(e.target.value)} placeholder="YouTube URL hoặc Video ID" style={{ flex: 1 }} onKeyDown={e => e.key === 'Enter' && addSong()} />
+          <button onClick={addSong} className="btn-cyber">+ Thêm</button>
+        </div>
       </div>
+
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {music.playlist.map((id: string, idx: number) => (
-          <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 12px', background: 'rgba(0,255,255,0.05)', border: '1px solid rgba(0,255,255,0.15)', borderRadius: 6 }}>
-            <img src={`https://img.youtube.com/vi/${id}/default.jpg`} alt={id} style={{ width: 50, height: 38, objectFit: 'cover', borderRadius: 4 }} />
-            <span style={{ flex: 1, color: 'rgba(255,255,255,0.7)', fontSize: '0.85rem', wordBreak: 'break-all' }}>{id}</span>
-            <button onClick={() => removeSong(idx)} style={{ background: 'none', border: '1px solid rgba(255,60,60,0.4)', color: '#ff6464', padding: '3px 8px', borderRadius: 4, cursor: 'pointer', fontSize: '0.75rem' }}>Xóa</button>
+        {(music.playlist || []).map((id: string, idx: number) => (
+          <div key={idx} className="card-cyber" style={{ padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ width: 22, height: 22, borderRadius: 4, background: 'rgba(0,255,255,0.1)', border: '1px solid rgba(0,255,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#00ffff', fontSize: '0.7rem', flexShrink: 0 }}>♪</div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ color: 'white', fontSize: '0.85rem', fontWeight: 600 }}>Video ID: {id}</div>
+              <div style={{ color: 'rgba(255,255,255,0.35)', fontSize: '0.72rem', wordBreak: 'break-all' }}>
+                https://www.youtube.com/watch?v={id}
+              </div>
+            </div>
+            <button onClick={() => removeSong(idx)} style={{ background: 'none', border: 'none', color: 'rgba(255,80,80,0.6)', cursor: 'pointer', fontSize: '1rem', padding: 4 }}>🗑️</button>
           </div>
         ))}
-        {music.playlist.length === 0 && <div style={{ color: 'rgba(255,255,255,0.3)', textAlign: 'center', padding: '20px' }}>Chưa có bài hát nào</div>}
+        {(!music.playlist || music.playlist.length === 0) && (
+          <div className="card-cyber" style={{ padding: '30px', textAlign: 'center', color: 'rgba(255,255,255,0.3)' }}>Chưa có bài hát nào</div>
+        )}
       </div>
     </div>
   );
 }
 
-function AnnounceTab({ showMsg }: { showMsg: (m: string, e?: boolean) => void }) {
+/* ─── Announce ─── */
+function AnnounceTab({ showToast }: { showToast: (m: string, e?: boolean) => void }) {
   const [ann, setAnn] = useState(getAnnouncement());
+  const [annColor, setAnnColor] = useState('#00ff88');
 
-  function save() {
-    saveAnnouncement(ann);
-    showMsg('Đã cập nhật thông báo');
-  }
+  function save() { saveAnnouncement(ann); showToast('Đã lưu thông báo'); }
+  function clear() { const u = { text: '', active: false }; saveAnnouncement(u); setAnn(u); showToast('Đã ẩn thông báo'); }
 
-  function clear() {
-    const updated = { text: '', active: false };
-    saveAnnouncement(updated);
-    setAnn(updated);
-    showMsg('Đã tắt thông báo');
+  return (
+    <div className="card-cyber" style={{ padding: 20 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+        <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.85rem' }}>Hiển thị thông báo:</span>
+        <span style={{ color: ann.active ? '#00ff88' : 'rgba(255,255,255,0.3)', fontSize: '0.8rem' }}>{ann.active ? 'Đang hiển thị' : 'Đã ẩn'}</span>
+      </div>
+      <div style={{ marginBottom: 12 }}>
+        <label style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.8rem', display: 'block', marginBottom: 6 }}>Nội dung thông báo</label>
+        <textarea className="input-cyber" rows={3} value={ann.text} onChange={e => setAnn(a => ({ ...a, text: e.target.value }))} placeholder="Nhập nội dung..." style={{ resize: 'vertical' }} />
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
+        <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.8rem' }}>Màu thông báo:</span>
+        <input type="color" value={annColor} onChange={e => setAnnColor(e.target.value)} style={{ width: 32, height: 32, border: 'none', background: 'none', cursor: 'pointer', borderRadius: 4 }} />
+        <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.8rem' }}>{annColor}</span>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+          <input type="checkbox" checked={ann.active} onChange={e => setAnn(a => ({ ...a, active: e.target.checked }))} />
+          <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.85rem' }}>Kích hoạt thông báo</span>
+        </label>
+      </div>
+      <button onClick={save} className="btn-cyber" style={{ width: '100%' }}>Lưu thông báo</button>
+    </div>
+  );
+}
+
+/* ─── Avatar ─── */
+function AvatarTab({ showToast }: { showToast: (m: string, e?: boolean) => void }) {
+  const user = getCurrentUser();
+  const [avatarUrl, setAvatarUrl] = useState(user?.avatar || '');
+
+  function saveFromUrl() {
+    const updated = updateCurrentUser({ avatar: avatarUrl });
+    if (updated) {
+      const settings = getSettings();
+      saveSettings({ ...settings, heroAvatar: avatarUrl });
+      showToast('Đã cập nhật avatar');
+    }
   }
 
   return (
-    <div className="card-cyber" style={{ padding: 24 }}>
-      <h3 style={{ color: '#00ffff', fontWeight: 700, marginBottom: 16 }}>📢 Thông Báo Toàn Trang</h3>
-      <div style={{ marginBottom: 16 }}>
-        <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.82rem', display: 'block', marginBottom: 6 }}>Nội dung thông báo</label>
-        <textarea className="input-cyber" rows={3} value={ann.text} onChange={e => setAnn(a => ({ ...a, text: e.target.value }))} placeholder="Nhập thông báo cho tất cả người dùng..." style={{ resize: 'vertical' }} />
+    <div className="card-cyber" style={{ padding: 20 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 20 }}>
+        <div style={{ width: 54, height: 54, borderRadius: '50%', overflow: 'hidden', background: '#111', border: '2px solid gold' }}>
+          {(avatarUrl || user?.avatar) ? (
+            <img src={avatarUrl || user?.avatar} alt={user?.username} style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+          ) : (
+            <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'gold', fontWeight: 800, fontSize: '1.3rem' }}>{user?.username[0]}</div>
+          )}
+        </div>
+        <div>
+          <div style={{ color: 'white', fontWeight: 700 }}>{user?.username}</div>
+          <div style={{ color: 'rgba(255,215,0,0.7)', fontSize: '0.78rem' }}>Admin</div>
+        </div>
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
-          <input type="checkbox" checked={ann.active} onChange={e => setAnn(a => ({ ...a, active: e.target.checked }))} />
-          <span style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.85rem' }}>Hiển thị thông báo</span>
-        </label>
+
+      <div style={{ marginBottom: 12 }}>
+        <label style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.8rem', display: 'block', marginBottom: 6 }}>URL Avatar mới</label>
+        <input className="input-cyber" value={avatarUrl} onChange={e => setAvatarUrl(e.target.value)} placeholder="https://..." />
       </div>
-      <div style={{ display: 'flex', gap: 8 }}>
-        <button onClick={save} className="btn-cyber">Lưu & Publish</button>
-        <button onClick={clear} className="btn-purple">Tắt Thông Báo</button>
-      </div>
+      <button onClick={saveFromUrl} className="btn-cyber" style={{ width: '100%', marginBottom: 8 }}>Cập nhật từ URL</button>
+      <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.25)', fontSize: '0.75rem', marginBottom: 8 }}>hoặc</div>
+      <button className="btn-purple" style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }} onClick={() => showToast('Upload file chưa được hỗ trợ. Vui lòng dùng URL.', true)}>
+        ↑ Tải ảnh từ thiết bị
+      </button>
+    </div>
+  );
+}
+
+/* ─── Password ─── */
+function PasswordTab({ showToast }: { showToast: (m: string, e?: boolean) => void }) {
+  const [form, setForm] = useState({ current: '', newPw: '', confirm: '' });
+
+  function save() {
+    const user = getCurrentUser();
+    if (!user) return;
+    if (form.current !== user.password) { showToast('Mật khẩu cũ không đúng', true); return; }
+    if (form.newPw.length < 6) { showToast('Mật khẩu mới phải có ít nhất 6 ký tự', true); return; }
+    if (form.newPw !== form.confirm) { showToast('Mật khẩu xác nhận không khớp', true); return; }
+    updateCurrentUser({ password: form.newPw });
+    setForm({ current: '', newPw: '', confirm: '' });
+    showToast('Đã đổi mật khẩu thành công');
+  }
+
+  return (
+    <div className="card-cyber" style={{ padding: 20 }}>
+      {[{ key: 'current', label: 'Mật khẩu cũ' }, { key: 'newPw', label: 'Mật khẩu mới' }, { key: 'confirm', label: 'Xác nhận mật khẩu mới' }].map(f => (
+        <div key={f.key} style={{ marginBottom: 14 }}>
+          <label style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.8rem', display: 'block', marginBottom: 6 }}>{f.label}</label>
+          <input className="input-cyber" type="password" value={form[f.key as keyof typeof form]} onChange={e => setForm(prev => ({ ...prev, [f.key]: e.target.value }))} />
+        </div>
+      ))}
+      <button onClick={save} className="btn-cyber" style={{ width: '100%', marginTop: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+        🔒 Đổi mật khẩu
+      </button>
     </div>
   );
 }
