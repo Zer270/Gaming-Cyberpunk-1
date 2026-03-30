@@ -54,19 +54,19 @@ export default function Admin() {
   return (
     <div style={{ maxWidth: 700, margin: '0 auto', padding: '24px 16px' }}>
       {/* Admin profile header */}
-      <div className="card-cyber" style={{ padding: '20px 20px', marginBottom: 16, borderColor: 'rgba(255,215,0,0.2)' }}>
+      <div className="card-cyber" style={{ padding: '20px 20px', marginBottom: 16, borderColor: 'rgba(255,215,0,0.4)', boxShadow: '0 0 20px rgba(255,215,0,0.1)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           <div style={{ position: 'relative' }}>
-            <span className="badge-admin" style={{ position: 'absolute', top: -8, left: '50%', transform: 'translateX(-50%)', whiteSpace: 'nowrap', fontSize: '0.55rem' }}>ADMIN</span>
-            <div style={{ width: 54, height: 54, borderRadius: '50%', border: '2px solid gold', overflow: 'hidden', background: '#111' }}>
+            <span style={{ position: 'absolute', top: -14, left: '50%', transform: 'translateX(-50%)', fontSize: '1.1rem', filter: 'drop-shadow(0 0 8px gold)', whiteSpace: 'nowrap' }}>👑</span>
+            <div style={{ width: 54, height: 54, borderRadius: '50%', border: '2px solid gold', overflow: 'hidden', background: '#111', boxShadow: '0 0 15px rgba(255,215,0,0.5)' }}>
               {user.avatar ? <img src={user.avatar} alt={user.username} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (
                 <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'gold', fontWeight: 800, fontSize: '1.3rem' }}>{user.username[0]}</div>
               )}
             </div>
           </div>
           <div>
-            <div style={{ color: 'white', fontWeight: 800, fontSize: '1.1rem' }}>{user.username}</div>
-            <div style={{ color: 'rgba(255,215,0,0.7)', fontSize: '0.78rem' }}>Admin Panel · Owner</div>
+            <div className="rgb-text" style={{ fontSize: '1.2rem' }}>{user.username}</div>
+            <div style={{ color: 'gold', fontSize: '0.78rem', fontWeight: 600, textShadow: '0 0 8px rgba(255,215,0,0.5)' }}>Admin Panel · Owner</div>
           </div>
         </div>
       </div>

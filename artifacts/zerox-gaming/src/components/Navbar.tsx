@@ -18,6 +18,7 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const user = getCurrentUser();
   const settings = getSettings();
+  const isAdmin = user?.level === 'admin';
 
   function handleLogout() {
     logout();
@@ -25,8 +26,6 @@ export default function Navbar() {
     setMobileOpen(false);
     window.location.reload();
   }
-
-  const activeColor = settings.sectionColors?.bedrock || '#00ffff';
 
   return (
     <>
@@ -38,22 +37,10 @@ export default function Navbar() {
       }}>
         <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 60 }}>
 
-          {/* Logo */}
+          {/* Logo — text only, no avatar circle */}
           <Link href="/" style={{ textDecoration: 'none' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
-              <div style={{
-                width: 36, height: 36, borderRadius: '50%',
-                border: '2px solid rgba(0,255,255,0.5)',
-                overflow: 'hidden', background: '#0a0a14',
-                boxShadow: '0 0 12px rgba(0,255,255,0.25)',
-              }}>
-                {settings.heroAvatar ? (
-                  <img src={settings.heroAvatar} alt="logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
-                ) : (
-                  <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#00ffff', fontWeight: 800 }}>Z</div>
-                )}
-              </div>
-              <span className="rgb-text" style={{ fontSize: '1.1rem', fontWeight: 800, letterSpacing: '0.05em' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+              <span className="rgb-text" style={{ fontSize: '1.15rem', fontWeight: 800, letterSpacing: '0.05em' }}>
                 {settings.logoText || 'ZeroxGaming'}
               </span>
             </div>
@@ -73,20 +60,20 @@ export default function Navbar() {
             ))}
           </div>
 
-          {/* Right: user + hamburger */}
+          {/* Right: user + crown + hamburger */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             {/* Desktop auth */}
             <div className="desk-auth" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               {user ? (
                 <>
-                  <Link href={user.level === 'admin' ? '/admin' : '/dashboard'}>
+                  <Link href={isAdmin ? '/admin' : '/dashboard'}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
-                      {user.level === 'admin' && (
-                        <span className="badge-admin" style={{ fontSize: '0.55rem' }}>ADMIN</span>
+                      {isAdmin && (
+                        <span style={{ fontSize: '1.1rem', filter: 'drop-shadow(0 0 6px gold)' }}>👑</span>
                       )}
-                      <div style={{ width: 32, height: 32, borderRadius: '50%', border: user.level === 'admin' ? '2px solid gold' : '2px solid rgba(0,255,255,0.4)', overflow: 'hidden', background: '#111' }}>
+                      <div style={{ width: 32, height: 32, borderRadius: '50%', border: isAdmin ? '2px solid gold' : '2px solid rgba(0,255,255,0.4)', overflow: 'hidden', background: '#111', boxShadow: isAdmin ? '0 0 10px rgba(255,215,0,0.4)' : 'none' }}>
                         {user.avatar ? <img src={user.avatar} alt={user.username} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (
-                          <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#00ffff', fontWeight: 800, fontSize: '0.8rem' }}>{user.username[0]?.toUpperCase()}</div>
+                          <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: isAdmin ? 'gold' : '#00ffff', fontWeight: 800, fontSize: '0.8rem' }}>{user.username[0]?.toUpperCase()}</div>
                         )}
                       </div>
                     </div>
@@ -102,14 +89,18 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* Hamburger */}
-            <button
-              onClick={() => setMobileOpen(true)}
-              className="mob-btn"
-              style={{ display: 'none', background: 'none', border: 'none', color: 'rgba(255,255,255,0.8)', fontSize: 22, cursor: 'pointer', padding: 4 }}
-            >
-              ☰
-            </button>
+            {/* Crown for admin (mobile, shown near hamburger) + Hamburger */}
+            <div className="mob-btn" style={{ display: 'none', alignItems: 'center', gap: 6 }}>
+              {isAdmin && (
+                <span style={{ fontSize: '1.3rem', filter: 'drop-shadow(0 0 8px gold)', color: 'gold' }}>👑</span>
+              )}
+              <button
+                onClick={() => setMobileOpen(true)}
+                style={{ background: 'none', border: 'none', color: isAdmin ? 'gold' : 'rgba(255,255,255,0.8)', fontSize: 22, cursor: 'pointer', padding: 4, filter: isAdmin ? 'drop-shadow(0 0 6px gold)' : 'none' }}
+              >
+                ☰
+              </button>
+            </div>
           </div>
         </div>
       </nav>
@@ -124,12 +115,7 @@ export default function Navbar() {
         }}>
           {/* Header bar */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 16px', height: 60, borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <div style={{ width: 32, height: 32, borderRadius: '50%', border: '2px solid rgba(0,255,255,0.4)', overflow: 'hidden', background: '#0a0a14' }}>
-                {settings.heroAvatar ? <img src={settings.heroAvatar} alt="logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (
-                  <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#00ffff', fontWeight: 800, fontSize: '0.9rem' }}>Z</div>
-                )}
-              </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span className="rgb-text" style={{ fontSize: '1rem', fontWeight: 800 }}>ZeroxGaming</span>
             </div>
             <button onClick={() => setMobileOpen(false)} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.6)', fontSize: 22, cursor: 'pointer' }}>✕</button>
@@ -158,17 +144,19 @@ export default function Navbar() {
           {/* User section at bottom */}
           {user ? (
             <div style={{ padding: '14px 16px', borderTop: '1px solid rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Link href={user.level === 'admin' ? '/admin' : '/dashboard'}>
+              <Link href={isAdmin ? '/admin' : '/dashboard'}>
                 <div onClick={() => setMobileOpen(false)} style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}>
                   <div style={{ position: 'relative' }}>
-                    {user.level === 'admin' && <span className="badge-admin" style={{ position: 'absolute', top: -8, left: '50%', transform: 'translateX(-50%)', whiteSpace: 'nowrap', fontSize: '0.5rem' }}>ADMIN</span>}
-                    <div style={{ width: 40, height: 40, borderRadius: '50%', border: user.level === 'admin' ? '2px solid gold' : '2px solid rgba(0,255,255,0.4)', overflow: 'hidden', background: '#111' }}>
+                    {isAdmin && (
+                      <span style={{ position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)', fontSize: '1rem', filter: 'drop-shadow(0 0 6px gold)', whiteSpace: 'nowrap' }}>👑</span>
+                    )}
+                    <div style={{ width: 40, height: 40, borderRadius: '50%', border: isAdmin ? '2px solid gold' : '2px solid rgba(0,255,255,0.4)', overflow: 'hidden', background: '#111', boxShadow: isAdmin ? '0 0 12px rgba(255,215,0,0.4)' : 'none' }}>
                       {user.avatar ? <img src={user.avatar} alt={user.username} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (
-                        <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#00ffff', fontWeight: 800 }}>{user.username[0]?.toUpperCase()}</div>
+                        <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: isAdmin ? 'gold' : '#00ffff', fontWeight: 800 }}>{user.username[0]?.toUpperCase()}</div>
                       )}
                     </div>
                   </div>
-                  <span style={{ color: 'white', fontWeight: 600 }}>{user.username}</span>
+                  <span style={{ color: isAdmin ? 'gold' : 'white', fontWeight: 600, textShadow: isAdmin ? '0 0 10px rgba(255,215,0,0.5)' : 'none' }}>{user.username}</span>
                 </div>
               </Link>
               <button onClick={handleLogout} style={{ background: 'none', border: 'none', color: '#ff6464', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600 }}>
