@@ -75,6 +75,8 @@ export interface SiteSettings {
   siteName: string;
   heroAvatar?: string;
   heroBio: string;
+  heroTitle?: string;
+  sectionDescs?: Record<string, string>;
   discord?: string;
   youtube?: string;
   tiktok?: string;

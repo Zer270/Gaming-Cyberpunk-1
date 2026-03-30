@@ -1,8 +1,9 @@
 import { Link } from 'wouter';
-import { useState, useEffect } from 'react';
-import { getSettings, getBedrockPacks, getJavaPacks, getPatches, getUsers } from '../lib/storage';
+import { useState, useEffect, useRef } from 'react';
+import { getSettings, saveSettings, getBedrockPacks, getJavaPacks, getPatches, getUsers } from '../lib/storage';
+import { isEditMode, onEditModeChange } from '../lib/editMode';
 
-const SECTIONS = [
+const DEFAULT_SECTIONS = [
   { href: '/bedrock', label: 'RS Bedrock', desc: 'Pack tối ưu Bedrock Edition', icon: '▣', colorKey: 'bedrock', defaultColor: '#00ff88' },
   { href: '/java', label: 'RS Java', desc: 'Texture Pack Java chuyên PvP', icon: '▤', colorKey: 'java', defaultColor: '#8b5cf6' },
   { href: '/boxpvp', label: 'Box PvP', desc: 'Bảng xếp hạng PvP & Chat', icon: '✕', colorKey: 'boxpvp', defaultColor: '#00ffff' },
@@ -11,13 +12,80 @@ const SECTIONS = [
   { href: '/about', label: 'About', desc: 'Thông tin về ZeroxGaming', icon: '◉', colorKey: 'about', defaultColor: '#ff00ff' },
 ];
 
+function InlineText({
+  value, onSave, editMode, multiline = false, style = {},
+}: {
+  value: string; onSave: (v: string) => void; editMode: boolean; multiline?: boolean; style?: React.CSSProperties;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(value);
+  const ref = useRef<HTMLTextAreaElement & HTMLInputElement>(null);
+
+  useEffect(() => { setDraft(value); }, [value]);
+  useEffect(() => { if (editing && ref.current) ref.current.focus(); }, [editing]);
+
+  if (!editMode) return <span style={style}>{value}</span>;
+
+  if (editing) {
+    const commonStyle: React.CSSProperties = {
+      background: 'rgba(255,215,0,0.07)',
+      border: '1px solid rgba(255,215,0,0.5)',
+      borderRadius: 4, color: 'inherit',
+      fontSize: 'inherit', fontWeight: 'inherit',
+      fontFamily: 'inherit', lineHeight: 'inherit',
+      outline: 'none', padding: '2px 6px',
+      width: '100%', resize: 'none',
+      ...style,
+    };
+    const save = () => { onSave(draft); setEditing(false); };
+    const key = (e: React.KeyboardEvent) => {
+      if (!multiline && e.key === 'Enter') save();
+      if (e.key === 'Escape') { setDraft(value); setEditing(false); }
+    };
+    if (multiline) {
+      return <textarea ref={ref as React.RefObject<HTMLTextAreaElement>} rows={3} value={draft} onChange={e => setDraft(e.target.value)} onBlur={save} onKeyDown={key} style={commonStyle} />;
+    }
+    return <input ref={ref as React.RefObject<HTMLInputElement>} value={draft} onChange={e => setDraft(e.target.value)} onBlur={save} onKeyDown={key} style={commonStyle} />;
+  }
+
+  return (
+    <span
+      style={{
+        ...style, cursor: 'text', position: 'relative',
+        outline: '1px dashed rgba(255,215,0,0.35)',
+        borderRadius: 3, padding: '1px 4px',
+        transition: 'outline-color 0.2s',
+      }}
+      title="Click để chỉnh sửa"
+      onClick={() => setEditing(true)}
+    >
+      {value || <span style={{ color: 'rgba(255,255,255,0.3)', fontStyle: 'italic' }}>Click để nhập...</span>}
+      <span style={{ position: 'absolute', top: -8, right: -8, fontSize: '0.6rem', background: 'gold', color: '#000', borderRadius: 2, padding: '1px 3px', fontWeight: 700 }}>✏</span>
+    </span>
+  );
+}
+
 export default function Home() {
   const [settings, setSettings] = useState(getSettings());
+  const [editModeOn, setEditModeOn] = useState(isEditMode());
+  const [sections, setSections] = useState(() => {
+    const saved = getSettings().sectionDescs;
+    return DEFAULT_SECTIONS.map(s => ({ ...s, desc: saved?.[s.colorKey] || s.desc }));
+  });
   const [stats, setStats] = useState({ packs: 0, members: 0, bedrockDl: 0, javaDl: 0 });
+
+  useEffect(() => {
+    return onEditModeChange(val => {
+      setEditModeOn(val);
+      setSettings(getSettings());
+    });
+  }, []);
 
   useEffect(() => {
     const s = getSettings();
     setSettings(s);
+    const saved = s.sectionDescs;
+    setSections(DEFAULT_SECTIONS.map(sec => ({ ...sec, desc: saved?.[sec.colorKey] || sec.desc })));
     const bedrockPacks = getBedrockPacks();
     const javaPacks = getJavaPacks();
     const patches = getPatches();
@@ -30,21 +98,52 @@ export default function Home() {
     });
   }, []);
 
+  function saveField(field: string, value: string) {
+    const s = getSettings();
+    (s as Record<string, unknown>)[field] = value;
+    saveSettings(s);
+    setSettings({ ...s });
+  }
+
+  function saveSectionDesc(colorKey: string, value: string) {
+    const s = getSettings();
+    s.sectionDescs = { ...(s.sectionDescs || {}), [colorKey]: value };
+    saveSettings(s);
+    setSections(prev => prev.map(sec => sec.colorKey === colorKey ? { ...sec, desc: value } : sec));
+  }
+
   return (
     <div>
+      {editModeOn && (
+        <div style={{
+          position: 'fixed', top: 68, left: 0, right: 0, zIndex: 90,
+          background: 'rgba(255,215,0,0.08)',
+          borderBottom: '1px solid rgba(255,215,0,0.25)',
+          padding: '6px 16px',
+          textAlign: 'center',
+          fontSize: '0.75rem',
+          color: 'rgba(255,215,0,0.7)',
+          fontWeight: 600,
+          backdropFilter: 'blur(8px)',
+          letterSpacing: '0.04em',
+        }}>
+          ✏️ EDIT MODE — Click vào bất kỳ nội dung nào để sửa trực tiếp • Enter để lưu • Esc để hủy
+        </div>
+      )}
+
       {/* Hero */}
-      <section className="hero-bg" style={{ padding: 'clamp(48px,8vw,80px) 20px clamp(40px,6vw,60px)', textAlign: 'center', position: 'relative' }}>
+      <section className="hero-bg" style={{ padding: `${editModeOn ? 'clamp(68px,9vw,90px)' : 'clamp(48px,8vw,80px)'} 20px clamp(40px,6vw,60px)`, textAlign: 'center', position: 'relative' }}>
         <div style={{ position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(0,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(0,255,255,0.025) 1px, transparent 1px)', backgroundSize: '60px 60px', pointerEvents: 'none' }} />
         <div style={{ position: 'relative', zIndex: 2, maxWidth: 600, margin: '0 auto' }}>
 
-          {/* Avatar with glow ring */}
+          {/* Avatar */}
           <div className="float-anim" style={{ display: 'inline-block', marginBottom: 20 }}>
             <div style={{ position: 'relative', width: 110, height: 110, margin: '0 auto' }}>
               <div style={{
                 width: 110, height: 110, borderRadius: '50%',
-                border: '3px solid #00ffff',
-                boxShadow: '0 0 0 6px rgba(0,255,255,0.1), 0 0 40px rgba(0,255,255,0.3)',
-                overflow: 'hidden', background: '#0a0a14',
+                border: editModeOn ? '3px solid gold' : '3px solid #00ffff',
+                boxShadow: editModeOn ? '0 0 0 6px rgba(255,215,0,0.1), 0 0 30px rgba(255,215,0,0.25)' : '0 0 0 6px rgba(0,255,255,0.1), 0 0 40px rgba(0,255,255,0.3)',
+                overflow: 'hidden', background: '#0a0a14', transition: 'all 0.3s',
               }}>
                 <img
                   src={settings.heroAvatar || ''}
@@ -58,7 +157,6 @@ export default function Home() {
                   }}
                 />
               </div>
-              {/* Discord badge */}
               {settings.discord && (
                 <a href={settings.discord} target="_blank" rel="noopener noreferrer" style={{ position: 'absolute', bottom: 0, right: 0, textDecoration: 'none' }}>
                   <div style={{ width: 28, height: 28, borderRadius: '50%', background: '#5865F2', border: '2px solid #0a0a14', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -74,11 +172,23 @@ export default function Home() {
           </h1>
 
           <div style={{ color: '#00ffff', fontWeight: 700, fontSize: '0.95rem', marginBottom: 12, letterSpacing: '0.08em' }}>
-            🎮 Professional Minecraft PvP Player
+            🎮{' '}
+            <InlineText
+              value={settings.heroTitle || 'Professional Minecraft PvP Player'}
+              onSave={v => saveField('heroTitle', v)}
+              editMode={editModeOn}
+              style={{ color: '#00ffff', fontWeight: 700, fontSize: '0.95rem', letterSpacing: '0.08em' }}
+            />
           </div>
 
           <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: '0.9rem', lineHeight: 1.7, marginBottom: 28 }}>
-            {settings.heroBio || 'Chia sẻ Resource Pack, Texture Pack, MC Patch tối ưu FPS và bảng xếp hạng PvP miễn phí cho cộng đồng Minecraft Việt Nam.'}
+            <InlineText
+              value={settings.heroBio || 'Chia sẻ Resource Pack, Texture Pack, MC Patch tối ưu FPS và bảng xếp hạng PvP miễn phí cho cộng đồng Minecraft Việt Nam.'}
+              onSave={v => saveField('heroBio', v)}
+              editMode={editModeOn}
+              multiline
+              style={{ color: 'rgba(255,255,255,0.55)', fontSize: '0.9rem', lineHeight: 1.7 }}
+            />
           </p>
 
           {/* Social */}
@@ -141,46 +251,67 @@ export default function Home() {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 24 }}>
-          {SECTIONS.map(sec => {
+          {sections.map(sec => {
             const color = settings.sectionColors?.[sec.colorKey as keyof typeof settings.sectionColors] || sec.defaultColor;
             return (
-              <Link key={sec.href} href={sec.href}>
-                <div className="card-cyber" style={{
-                  padding: '18px 20px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 16,
-                  borderColor: 'rgba(255,255,255,0.08)',
-                  transition: 'all 0.25s',
-                }}
-                  onMouseEnter={e => {
-                    const el = e.currentTarget as HTMLDivElement;
-                    el.style.borderColor = `${color}60`;
-                    el.style.background = `rgba(${hexToRgb(color)},0.05)`;
+              <div key={sec.href} style={{ position: 'relative' }}>
+                <Link href={editModeOn ? '#' : sec.href}>
+                  <div className="card-cyber" style={{
+                    padding: '18px 20px', cursor: editModeOn ? 'default' : 'pointer',
+                    display: 'flex', alignItems: 'center', gap: 16,
+                    borderColor: editModeOn ? 'rgba(255,215,0,0.15)' : 'rgba(255,255,255,0.08)',
+                    transition: 'all 0.25s',
+                    outline: editModeOn ? '1px dashed rgba(255,215,0,0.2)' : 'none',
                   }}
-                  onMouseLeave={e => {
-                    const el = e.currentTarget as HTMLDivElement;
-                    el.style.borderColor = 'rgba(255,255,255,0.08)';
-                    el.style.background = '';
-                  }}
-                >
-                  <div style={{
-                    width: 44, height: 44, borderRadius: 10, flexShrink: 0,
-                    background: `${color}18`,
-                    border: `1px solid ${color}40`,
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: '1.3rem', color: color,
-                  }}>
-                    {sec.icon}
+                    onMouseEnter={e => {
+                      if (editModeOn) return;
+                      const el = e.currentTarget as HTMLDivElement;
+                      el.style.borderColor = `${color}60`;
+                      el.style.background = `rgba(${hexToRgb(color)},0.05)`;
+                    }}
+                    onMouseLeave={e => {
+                      if (editModeOn) return;
+                      const el = e.currentTarget as HTMLDivElement;
+                      el.style.borderColor = 'rgba(255,255,255,0.08)';
+                      el.style.background = '';
+                    }}
+                  >
+                    <div style={{
+                      width: 44, height: 44, borderRadius: 10, flexShrink: 0,
+                      background: `${color}18`, border: `1px solid ${color}40`,
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      fontSize: '1.3rem', color: color,
+                    }}>
+                      {sec.icon}
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ color: 'white', fontWeight: 700, fontSize: '1rem', marginBottom: 2 }}>{sec.label}</div>
+                      <div style={{ color: 'rgba(255,255,255,0.45)', fontSize: '0.82rem' }}>
+                        <InlineText
+                          value={sec.desc}
+                          onSave={v => saveSectionDesc(sec.colorKey, v)}
+                          editMode={editModeOn}
+                          style={{ color: 'rgba(255,255,255,0.45)', fontSize: '0.82rem' }}
+                        />
+                      </div>
+                    </div>
+                    {!editModeOn && (
+                      <div style={{ color: color, fontSize: '0.8rem', fontWeight: 600 }}>Xem ngay →</div>
+                    )}
                   </div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ color: 'white', fontWeight: 700, fontSize: '1rem', marginBottom: 2 }}>{sec.label}</div>
-                    <div style={{ color: 'rgba(255,255,255,0.45)', fontSize: '0.82rem' }}>{sec.desc}</div>
-                  </div>
-                  <div style={{ color: color, fontSize: '0.8rem', fontWeight: 600 }}>Xem ngay →</div>
-                </div>
-              </Link>
+                </Link>
+              </div>
             );
           })}
         </div>
       </section>
+
+      <style>{`
+        @keyframes pulse-gold {
+          0%, 100% { opacity: 0.7; }
+          50% { opacity: 1; }
+        }
+      `}</style>
     </div>
   );
 }
