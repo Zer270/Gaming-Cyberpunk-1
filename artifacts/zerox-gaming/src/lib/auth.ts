@@ -76,14 +76,16 @@ export function updateCurrentUser(updates: Partial<User>): User | null {
   saveUsers(users);
   setCurrentUser(updated);
 
-  // Sync avatar to PvP players
-  if (updates.avatar !== undefined) {
-    const players = getPvpPlayers();
-    const playerIdx = players.findIndex(p => p.userId === current.id || p.username === current.username);
-    if (playerIdx >= 0) {
-      players[playerIdx].avatar = updates.avatar;
-      savePvpPlayers(players);
-    }
+  // Sync avatar to PvP players (skip base64 to avoid storage quota issues)
+  if (updates.avatar !== undefined && !updates.avatar?.startsWith('data:')) {
+    try {
+      const players = getPvpPlayers();
+      const playerIdx = players.findIndex(p => p.userId === current.id || p.username === current.username);
+      if (playerIdx >= 0) {
+        players[playerIdx].avatar = updates.avatar;
+        savePvpPlayers(players);
+      }
+    } catch { /* storage quota — skip pvp sync */ }
   }
 
   return updated;

@@ -90,13 +90,13 @@ export default function Navbar() {
             </div>
 
             {/* Crown for admin (mobile, shown near hamburger) + Hamburger */}
-            <div className="mob-btn" style={{ display: 'none', alignItems: 'center', gap: 6 }}>
+            <div className="mob-btn" style={{ display: 'none', alignItems: 'center', gap: 4 }}>
               {isAdmin && (
-                <span style={{ fontSize: '1.3rem', filter: 'drop-shadow(0 0 8px gold)', color: 'gold' }}>👑</span>
+                <span className="crown-anim" style={{ fontSize: '1.4rem' }}>👑</span>
               )}
               <button
                 onClick={() => setMobileOpen(true)}
-                style={{ background: 'none', border: 'none', color: isAdmin ? 'gold' : 'rgba(255,255,255,0.8)', fontSize: 22, cursor: 'pointer', padding: 4, filter: isAdmin ? 'drop-shadow(0 0 6px gold)' : 'none' }}
+                style={{ background: 'none', border: 'none', color: isAdmin ? 'gold' : 'rgba(255,255,255,0.8)', fontSize: 22, cursor: 'pointer', padding: 4, textShadow: isAdmin ? '0 0 8px gold' : 'none' }}
               >
                 ☰
               </button>
