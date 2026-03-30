@@ -358,6 +358,37 @@
   animation: float 3s ease-in-out infinite;
 }
 
+/* Crown animation */
+@keyframes crown-dance {
+  0%   { transform: translateY(0px) rotate(-8deg) scale(1);   filter: drop-shadow(0 0 6px gold) drop-shadow(0 0 12px rgba(255,215,0,0.5)); }
+  25%  { transform: translateY(-5px) rotate(0deg) scale(1.15); filter: drop-shadow(0 0 14px gold) drop-shadow(0 0 28px rgba(255,215,0,0.8)); }
+  50%  { transform: translateY(-2px) rotate(8deg) scale(1.05); filter: drop-shadow(0 0 10px gold) drop-shadow(0 0 20px rgba(255,215,0,0.6)); }
+  75%  { transform: translateY(-6px) rotate(0deg) scale(1.2);  filter: drop-shadow(0 0 18px gold) drop-shadow(0 0 35px rgba(255,215,0,0.9)); }
+  100% { transform: translateY(0px) rotate(-8deg) scale(1);   filter: drop-shadow(0 0 6px gold) drop-shadow(0 0 12px rgba(255,215,0,0.5)); }
+}
+.crown-anim {
+  display: inline-block;
+  animation: crown-dance 1.8s ease-in-out infinite;
+  cursor: pointer;
+}
+
+/* Image upload drop zone */
+.img-drop-zone {
+  border: 2px dashed rgba(0, 255, 255, 0.4);
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  background: rgba(0, 255, 255, 0.03);
+  position: relative;
+}
+.img-drop-zone:hover, .img-drop-zone.drag-over {
+  border-color: rgba(0, 255, 255, 0.9);
+  background: rgba(0, 255, 255, 0.08);
+  box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+}
+
 /* Music player */
 .music-player-widget {
   position: fixed;
