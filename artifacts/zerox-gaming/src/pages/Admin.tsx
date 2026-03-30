@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'wouter';
 import {
   getCurrentUser, getUsers, saveUsers, getSettings, saveSettings,
@@ -213,6 +213,18 @@ function PacksTab({ type, showToast }: { type: 'bedrock' | 'java'; showToast: (m
   const [showModal, setShowModal] = useState(false);
   const [editPack, setEditPack] = useState<Pack | null>(null);
   const [form, setForm] = useState({ name: '', description: '', type: 'PvP', resolution: '16x', fps: '', tags: '', previewImage: '', downloadUrl: '', mcVersion: '' });
+  const imgInputRef = useRef<HTMLInputElement>(null);
+
+  function handlePreviewUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { showToast('Chỉ hỗ trợ file ảnh', true); return; }
+    if (file.size > 3 * 1024 * 1024) { showToast('Ảnh quá lớn (tối đa 3MB)', true); return; }
+    const reader = new FileReader();
+    reader.onload = ev => { setForm(f => ({ ...f, previewImage: ev.target?.result as string })); showToast('Đã tải ảnh preview'); };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  }
 
   function openAdd() { setEditPack(null); setForm({ name: '', description: '', type: 'PvP', resolution: '16x', fps: '', tags: '', previewImage: '', downloadUrl: '', mcVersion: '' }); setShowModal(true); }
   function openEdit(p: Pack) { setEditPack(p); setForm({ name: p.name, description: p.description, type: p.type, resolution: p.resolution || '16x', fps: p.fps || '', tags: (p.tags || []).join(', '), previewImage: p.previewImage || '', downloadUrl: p.downloadUrl || '', mcVersion: (p as any).mcVersion || '' }); setShowModal(true); }
@@ -281,14 +293,36 @@ function PacksTab({ type, showToast }: { type: 'bedrock' | 'java'; showToast: (m
         <div className="modal-backdrop" onClick={e => e.target === e.currentTarget && setShowModal(false)}>
           <div className="modal-cyber">
             <h3 style={{ color, fontWeight: 700, marginBottom: 20 }}>{editPack ? 'Sửa' : 'Thêm'} Pack {label}</h3>
-            {(['name', 'description', 'previewImage', 'downloadUrl'] as const).map(field => (
+
+            {(['name', 'description'] as const).map(field => (
               <div key={field} style={{ marginBottom: 12 }}>
                 <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: 4 }}>
-                  {field === 'name' ? 'Tên Pack' : field === 'description' ? 'Mô tả' : field === 'previewImage' ? 'Preview URL' : 'Download URL'}
+                  {field === 'name' ? 'Tên Pack' : 'Mô tả'}
                 </label>
                 <input className="input-cyber" value={form[field]} onChange={e => setForm(f => ({ ...f, [field]: e.target.value }))} />
               </div>
             ))}
+
+            <div style={{ marginBottom: 12 }}>
+              <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: 4 }}>Preview Image</label>
+              {form.previewImage && (
+                <div style={{ height: 80, borderRadius: 6, overflow: 'hidden', marginBottom: 6 }}>
+                  <img src={form.previewImage} alt="preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                </div>
+              )}
+              <div style={{ display: 'flex', gap: 6 }}>
+                <input className="input-cyber" value={form.previewImage.startsWith('data:') ? '(file đã tải lên)' : form.previewImage} onChange={e => setForm(f => ({ ...f, previewImage: e.target.value }))} placeholder="https://... hoặc tải file" style={{ flex: 1 }} />
+                <input ref={imgInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handlePreviewUpload} />
+                <button onClick={() => imgInputRef.current?.click()} style={{ padding: '0 12px', borderRadius: 6, border: `1px solid ${color}40`, background: `${color}10`, color, cursor: 'pointer', fontSize: '0.8rem', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                  ↑ Upload
+                </button>
+              </div>
+            </div>
+
+            <div style={{ marginBottom: 12 }}>
+              <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: 4 }}>Download URL</label>
+              <input className="input-cyber" value={form.downloadUrl} onChange={e => setForm(f => ({ ...f, downloadUrl: e.target.value }))} />
+            </div>
             <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
               <div style={{ flex: 1 }}>
                 <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: 4 }}>Loại</label>
@@ -696,41 +730,88 @@ function AnnounceTab({ showToast }: { showToast: (m: string, e?: boolean) => voi
 function AvatarTab({ showToast }: { showToast: (m: string, e?: boolean) => void }) {
   const user = getCurrentUser();
   const [avatarUrl, setAvatarUrl] = useState(user?.avatar || '');
+  const [preview, setPreview] = useState(user?.avatar || '');
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  function applyAvatar(url: string) {
+    updateCurrentUser({ avatar: url });
+    const settings = getSettings();
+    saveSettings({ ...settings, heroAvatar: url });
+    setPreview(url);
+  }
 
   function saveFromUrl() {
-    const updated = updateCurrentUser({ avatar: avatarUrl });
-    if (updated) {
-      const settings = getSettings();
-      saveSettings({ ...settings, heroAvatar: avatarUrl });
-      showToast('Đã cập nhật avatar');
-    }
+    if (!avatarUrl.trim()) { showToast('Nhập URL avatar', true); return; }
+    applyAvatar(avatarUrl.trim());
+    showToast('Đã cập nhật avatar');
+  }
+
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { showToast('Chỉ hỗ trợ file ảnh', true); return; }
+    if (file.size > 2 * 1024 * 1024) { showToast('Ảnh quá lớn (tối đa 2MB)', true); return; }
+    setUploading(true);
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const base64 = ev.target?.result as string;
+      setAvatarUrl(base64);
+      applyAvatar(base64);
+      setUploading(false);
+      showToast('Đã tải ảnh lên thành công');
+    };
+    reader.onerror = () => { setUploading(false); showToast('Lỗi đọc file', true); };
+    reader.readAsDataURL(file);
+    e.target.value = '';
   }
 
   return (
     <div className="card-cyber" style={{ padding: 20 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 20 }}>
-        <div style={{ width: 54, height: 54, borderRadius: '50%', overflow: 'hidden', background: '#111', border: '2px solid gold' }}>
-          {(avatarUrl || user?.avatar) ? (
-            <img src={avatarUrl || user?.avatar} alt={user?.username} style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+        <div style={{ width: 64, height: 64, borderRadius: '50%', overflow: 'hidden', background: '#111', border: '2px solid gold', flexShrink: 0, position: 'relative' }}>
+          {preview ? (
+            <img src={preview} alt={user?.username} style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
           ) : (
-            <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'gold', fontWeight: 800, fontSize: '1.3rem' }}>{user?.username[0]}</div>
+            <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'gold', fontWeight: 800, fontSize: '1.5rem' }}>{user?.username?.[0]}</div>
           )}
         </div>
         <div>
-          <div style={{ color: 'white', fontWeight: 700 }}>{user?.username}</div>
+          <div style={{ color: 'white', fontWeight: 700, fontSize: '1rem' }}>{user?.username}</div>
           <div style={{ color: 'rgba(255,215,0,0.7)', fontSize: '0.78rem' }}>Admin</div>
         </div>
       </div>
 
-      <div style={{ marginBottom: 12 }}>
+      <div style={{ marginBottom: 10 }}>
         <label style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.8rem', display: 'block', marginBottom: 6 }}>URL Avatar mới</label>
-        <input className="input-cyber" value={avatarUrl} onChange={e => setAvatarUrl(e.target.value)} placeholder="https://..." />
+        <input className="input-cyber" value={avatarUrl.startsWith('data:') ? '' : avatarUrl} onChange={e => setAvatarUrl(e.target.value)} placeholder="https://..." />
       </div>
-      <button onClick={saveFromUrl} className="btn-cyber" style={{ width: '100%', marginBottom: 8 }}>Cập nhật từ URL</button>
-      <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.25)', fontSize: '0.75rem', marginBottom: 8 }}>hoặc</div>
-      <button className="btn-purple" style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }} onClick={() => showToast('Upload file chưa được hỗ trợ. Vui lòng dùng URL.', true)}>
-        ↑ Tải ảnh từ thiết bị
+      <button onClick={saveFromUrl} className="btn-cyber" style={{ width: '100%', marginBottom: 10 }}>Cập nhật từ URL</button>
+
+      <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.25)', fontSize: '0.75rem', marginBottom: 10 }}>hoặc</div>
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        style={{ display: 'none' }}
+        onChange={handleFileChange}
+      />
+      <button
+        onClick={() => fileInputRef.current?.click()}
+        disabled={uploading}
+        className="btn-purple"
+        style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: uploading ? 0.6 : 1, cursor: uploading ? 'wait' : 'pointer' }}
+      >
+        {uploading ? (
+          <>⏳ Đang xử lý...</>
+        ) : (
+          <>↑ Tải ảnh từ thiết bị</>
+        )}
       </button>
+      <div style={{ color: 'rgba(255,255,255,0.2)', fontSize: '0.7rem', textAlign: 'center', marginTop: 8 }}>
+        Hỗ trợ JPG, PNG, GIF, WebP — tối đa 2MB
+      </div>
     </div>
   );
 }
