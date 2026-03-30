@@ -37,9 +37,22 @@ export default function Navbar() {
       }}>
         <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 60 }}>
 
-          {/* Logo — text only, no avatar circle */}
+          {/* Logo — with admin avatar if logged in as admin */}
           <Link href="/" style={{ textDecoration: 'none' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+              {isAdmin && user && (
+                <div style={{
+                  width: 28, height: 28, borderRadius: '50%',
+                  border: '2px solid gold',
+                  boxShadow: '0 0 8px rgba(255,215,0,0.5)',
+                  overflow: 'hidden', background: '#111', flexShrink: 0,
+                }}>
+                  {user.avatar
+                    ? <img src={user.avatar} alt={user.username} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'gold', fontWeight: 800, fontSize: '0.75rem' }}>{user.username[0]?.toUpperCase()}</div>
+                  }
+                </div>
+              )}
               <span className="rgb-text" style={{ fontSize: '1.15rem', fontWeight: 800, letterSpacing: '0.05em' }}>
                 {settings.logoText || 'ZeroxGaming'}
               </span>
@@ -130,10 +143,11 @@ export default function Navbar() {
                   <div onClick={() => setMobileOpen(false)} style={{
                     display: 'flex', alignItems: 'center', gap: 14, padding: '15px 12px',
                     borderBottom: '1px solid rgba(255,255,255,0.05)', cursor: 'pointer',
-                    color: isActive ? '#00ffff' : 'rgba(255,255,255,0.75)',
+                    color: isActive ? 'gold' : 'rgba(255,215,0,0.55)',
                     fontWeight: isActive ? 700 : 500, fontSize: '1rem',
+                    textShadow: isActive ? '0 0 10px rgba(255,215,0,0.5)' : 'none',
                   }}>
-                    <span style={{ color: isActive ? '#00ffff' : 'rgba(255,255,255,0.3)', width: 20, textAlign: 'center' }}>{link.icon}</span>
+                    <span style={{ color: isActive ? 'gold' : 'rgba(255,215,0,0.3)', width: 20, textAlign: 'center' }}>{link.icon}</span>
                     {link.label}
                   </div>
                 </Link>
