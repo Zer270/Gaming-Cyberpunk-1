@@ -10,6 +10,7 @@ import Footer from "./components/Footer";
 import SnowEffect from "./components/SnowEffect";
 import MusicPlayer from "./components/MusicPlayer";
 import AnnouncementBanner from "./components/AnnouncementBanner";
+import EditModeBar from "./components/EditModeBar";
 
 import Home from "./pages/Home";
 import Bedrock from "./pages/Bedrock";
@@ -53,6 +54,7 @@ function AppContent() {
         </main>
         <Footer />
         <MusicPlayer />
+        <EditModeBar />
       </div>
     </div>
   );
