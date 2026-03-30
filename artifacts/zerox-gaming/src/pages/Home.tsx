@@ -133,7 +133,7 @@ export default function Home() {
         <div style={{ textAlign: 'center', marginBottom: 8 }}>
           <div style={{ color: 'rgba(0,255,255,0.6)', fontSize: '0.8rem', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 8 }}>↓</div>
           <h2 style={{ color: 'white', fontSize: '1.6rem', fontWeight: 800, marginBottom: 6 }}>
-            Khám Phá <span style={{ color: '#00ffff' }}>ZeroxGaming</span>
+            Khám Phá <span className="rgb-text">ZeroxGaming</span>
           </h2>
           <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.85rem' }}>
             Tất cả resource, công cụ và tính năng cho game thủ Minecraft
