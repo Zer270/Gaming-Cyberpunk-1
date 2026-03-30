@@ -41,16 +41,24 @@ export default function Navbar() {
           <Link href="/" style={{ textDecoration: 'none' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
               {isAdmin && user && (
-                <div style={{
-                  width: 28, height: 28, borderRadius: '50%',
-                  border: '2px solid gold',
-                  boxShadow: '0 0 8px rgba(255,215,0,0.5)',
-                  overflow: 'hidden', background: '#111', flexShrink: 0,
-                }}>
-                  {user.avatar
-                    ? <img src={user.avatar} alt={user.username} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                    : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'gold', fontWeight: 800, fontSize: '0.75rem' }}>{user.username[0]?.toUpperCase()}</div>
-                  }
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0, flexShrink: 0 }}>
+                  <span style={{
+                    fontSize: '0.52rem', fontWeight: 800, color: 'gold',
+                    letterSpacing: '0.1em', textTransform: 'uppercase',
+                    textShadow: '0 0 6px rgba(255,215,0,0.8)',
+                    lineHeight: 1, marginBottom: 2,
+                  }}>Admin</span>
+                  <div style={{
+                    width: 28, height: 28, borderRadius: '50%',
+                    border: '2px solid gold',
+                    boxShadow: '0 0 8px rgba(255,215,0,0.5)',
+                    overflow: 'hidden', background: '#111',
+                  }}>
+                    {user.avatar
+                      ? <img src={user.avatar} alt={user.username} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'gold', fontWeight: 800, fontSize: '0.75rem' }}>{user.username[0]?.toUpperCase()}</div>
+                    }
+                  </div>
                 </div>
               )}
               <span className="rgb-text" style={{ fontSize: '1.15rem', fontWeight: 800, letterSpacing: '0.05em' }}>
