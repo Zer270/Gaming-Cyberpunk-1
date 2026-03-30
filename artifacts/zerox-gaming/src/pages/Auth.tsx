@@ -101,9 +101,6 @@ export default function Auth() {
               <button type="submit" className="btn-cyber" style={{ width: '100%', padding: '10px', fontSize: '0.9rem' }} disabled={loading}>
                 {loading ? 'Đang đăng nhập...' : 'Đăng nhập'}
               </button>
-              <div style={{ textAlign: 'center', marginTop: 16, color: 'rgba(255,255,255,0.3)', fontSize: '0.8rem' }}>
-                Admin: ZeroxGaming / 19032010
-              </div>
             </form>
           ) : (
             <form onSubmit={handleRegister}>
