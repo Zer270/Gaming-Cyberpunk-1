@@ -84,9 +84,11 @@ export default function Admin() {
         {TABS.map(t => (
           <button key={t.key} onClick={() => setTab(t.key)} style={{
             padding: '6px 12px', borderRadius: 6, cursor: 'pointer', fontWeight: 600, fontSize: '0.75rem',
-            background: tab === t.key ? 'rgba(0,255,255,0.12)' : 'transparent',
-            border: `1px solid ${tab === t.key ? 'rgba(0,255,255,0.4)' : 'rgba(255,255,255,0.1)'}`,
-            color: tab === t.key ? '#00ffff' : 'rgba(255,255,255,0.5)',
+            background: tab === t.key ? 'rgba(255,215,0,0.12)' : 'transparent',
+            border: `1px solid ${tab === t.key ? 'rgba(255,215,0,0.6)' : 'rgba(255,255,255,0.1)'}`,
+            color: tab === t.key ? 'gold' : 'rgba(255,255,255,0.5)',
+            textShadow: tab === t.key ? '0 0 8px rgba(255,215,0,0.6)' : 'none',
+            boxShadow: tab === t.key ? '0 0 10px rgba(255,215,0,0.15)' : 'none',
             display: 'flex', alignItems: 'center', gap: 4,
             transition: 'all 0.2s',
           }}>
